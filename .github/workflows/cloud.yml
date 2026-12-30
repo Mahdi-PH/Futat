@@ -19,3 +19,8 @@ jobs:
           sha256sum Futat.apk
           git fetch -q --depth 1 origin download && git show FETCH_HEAD:Futat.apk | cmp - Futat.apk && echo same-as-branch
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs Futat.apk | head -2
+      - name: Update feed
+        run: |
+          curl -fsSL -o live.txt https://raw.githubusercontent.com/Mahdi-PH/Futat/download/live/live.txt
+          git show FETCH_HEAD:live/live.txt | cmp - live.txt && sed -n 2,3p live.txt
+          for h in $(tail -n +4 live.txt | cut -c1-64 | shuf -n 12); do curl -fsSL https://raw.githubusercontent.com/Mahdi-PH/Futat/download/live/f/$h | sha256sum | grep -q ^$h || { echo "bad $h"; exit 1; }; done; echo feed-ok
