@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فُتات</string>
+    <color name="plum">#1A0A22</color>
+    <style name="Futat" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/plum</item>
+        <item name="android:colorBackground">@color/plum</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

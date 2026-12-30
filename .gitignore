@@ -1,0 +1,9 @@
+app/src/main/assets/
+build/
+.gradle/
+local.properties
+fonts/
+*.jks
+*.keystore
+*.apk
+__pycache__/

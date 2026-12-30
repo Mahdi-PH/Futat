@@ -1,0 +1,28 @@
+"""يجهّز ملفات اللعبة داخل التطبيق: game/ + الخطوط + app.js.   الاستعمال: assets.py مجلد_الخطوط مجلد_الناتج"""
+import pathlib, re, shutil, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+fonts, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+if out.exists():
+    shutil.rmtree(out)
+shutil.copytree(root / 'game', out)
+(out / 'fonts').mkdir()
+css = ''
+for pack, weights in {'baloo-bhaijaan-2': (700, 800), 'lalezar': (400,), 'tajawal': (400, 500, 700)}.items():
+    for w in weights:
+        for sub in ('arabic', 'latin'):
+            name = f'{pack}-{sub}-{w}-normal.woff2'
+            shutil.copy(fonts / pack / 'files' / name, out / 'fonts' / name)
+            fam = {'baloo-bhaijaan-2': 'Baloo Bhaijaan 2', 'lalezar': 'Lalezar', 'tajawal': 'Tajawal'}[pack]
+            rng = {'arabic': 'U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC',
+                   'latin': 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'}[sub]
+            css += f"@font-face{{font-family:'{fam}';font-weight:{w};font-display:swap;src:url({name}) format('woff2');unicode-range:{rng}}}\n"
+(out / 'fonts' / 'fonts.css').write_text(css)
+page = (out / 'index.html').read_text()
+page, n = re.subn(r'<link rel="stylesheet"[^>]*fonts\.googleapis\.com[^>]*>', '<link rel="stylesheet" href="fonts/fonts.css">', page)
+assert n == 1, 'رابط الخطوط تغيّر في index.html'
+page, n = re.subn(r'(<script src="ui\.js"></script>)', r'\1\n<script src="app.js"></script>', page)
+assert n == 1, 'ui.js غير موجود في index.html'
+(out / 'index.html').write_text(page)
+shutil.copy(root / 'tools' / 'app.js', out / 'app.js')
+print('جاهز:', sum(1 for f in out.rglob('*') if f.is_file()), 'ملفًا')

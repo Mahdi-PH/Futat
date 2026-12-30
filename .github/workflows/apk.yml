@@ -1,0 +1,46 @@
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apk
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NO: ${{ github.run_number }}
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Fonts
+        run: |
+          mkdir -p fonts && cd fonts
+          for f in baloo-bhaijaan-2 lalezar tajawal; do
+            npm pack --silent "@fontsource/$f@5" >/dev/null
+            mkdir "$f" && tar xzf fontsource-"$f"-*.tgz -C "$f" --strip-components=1
+          done
+      - name: Game files
+        run: python3 tools/assets.py fonts app/src/main/assets/www
+      - name: Build
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::KEYSTORE_B64 غير موجود في أسرار المستودع"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/futat.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/futat.jks" gradle :app:assembleRelease --no-daemon --stacktrace
+          rm "$RUNNER_TEMP/futat.jks"
+          mv app/build/outputs/apk/release/app-release.apk Futat.apk
+      - name: Verify
+        run: |
+          T=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$T/apksigner" verify --print-certs Futat.apk
+          "$T/aapt2" dump badging Futat.apk | head -12
+          ls -la Futat.apk
+      - name: Release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "v1.0.$BUILD_NO" Futat.apk --title "فُتات 1.0.$BUILD_NO" --notes "نزّل Futat.apk وافتحه على هاتف أندرويد." --latest --target "$GITHUB_SHA"
