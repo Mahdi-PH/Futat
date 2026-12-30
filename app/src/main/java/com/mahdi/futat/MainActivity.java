@@ -2,14 +2,22 @@ package com.mahdi.futat;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -18,16 +26,31 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.PublicKey;
+import java.security.cert.CertificateFactory;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/** فُتات: اللعبة كاملة داخل التطبيق، وتعمل بلا إنترنت. الحساب وحده يحتاج اتصالًا. */
+/** فُتات: اللعبة كاملة داخل التطبيق، وتعمل بلا إنترنت. الحساب والتحديث وحدهما يحتاجان اتصالًا. */
 public class MainActivity extends Activity {
     /* نطاق محجوز من Google لملفات التطبيقات. لا تغيّره: تقدم اللاعب محفوظ تحته. */
     private static final String HOST = "appassets.androidplatform.net";
     /* خادم الحسابات: العنوان الخارجي الوحيد المسموح */
     private static final String CLOUD = "znlgatlbnaaurlmfjcgf.supabase.co";
+    /* التحديثات الموقّعة: GitHub، ثم مرآة إن تعذّر */
+    private static final String[] LIVE = {
+            "https://raw.githubusercontent.com/Mahdi-PH/Futat/download/live/",
+            "https://cdn.jsdelivr.net/gh/Mahdi-PH/Futat@download/live/"};
+    private static final String APK = "https://github.com/Mahdi-PH/Futat/raw/download/Futat.apk";
+    private static final long EVERY = 10 * 60 * 1000;
+    private static final ExecutorService JOB = Executors.newSingleThreadExecutor();
     private static final Map<String, String> MIME = new HashMap<>();
 
     static {
@@ -44,6 +67,8 @@ public class MainActivity extends Activity {
     }
 
     private WebView web;
+    private Live live;
+    private long asked;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -54,6 +79,15 @@ public class MainActivity extends Activity {
             WindowManager.LayoutParams p = getWindow().getAttributes();
             p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(p);
+        }
+        try {
+            live = new Live(new File(getNoBackupFilesDir(), "live"),
+                    n -> getAssets().open("www/" + n), MainActivity::fetch, signer());
+            live.start();
+            Log.i("Futat", "live version " + live.version());
+        } catch (Exception e) {
+            Log.w("Futat", "live off", e);
+            live = null; // اللعبة تعمل من ملفات التطبيق نفسها
         }
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(26, 10, 34));
@@ -71,9 +105,120 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         web.setWebViewClient(new Client());
+        web.addJavascriptInterface(new Bridge(), "FutatApp");
         setContentView(web, new ViewGroup.LayoutParams(-1, -1));
         hideBars();
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private InputStream file(String path) throws IOException {
+        if (live != null) {
+            try {
+                return live.open(path);
+            } catch (IOException e) {
+                // نجرّب ملف التطبيق الأصلي
+            }
+        }
+        return getAssets().open("www/" + path);
+    }
+
+    private static InputStream fetch(String name) throws IOException {
+        IOException last = null;
+        for (String b : LIVE) {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(b + name).openConnection();
+                c.setConnectTimeout(12000);
+                c.setReadTimeout(25000);
+                if (c.getResponseCode() == 200) return c.getInputStream();
+                c.disconnect();
+                last = new IOException("http " + c.getResponseCode());
+            } catch (IOException e) {
+                last = e;
+            }
+        }
+        throw last;
+    }
+
+    /** مفتاح التحقق هو مفتاح توقيع التطبيق المثبّت نفسه. */
+    @SuppressWarnings("deprecation")
+    private PublicKey signer() throws Exception {
+        PackageManager m = getPackageManager();
+        Signature s;
+        if (Build.VERSION.SDK_INT >= 28) {
+            PackageInfo i = m.getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
+            s = i.signingInfo.getApkContentsSigners()[0];
+        } else s = m.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures[0];
+        return CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(s.toByteArray())).getPublicKey();
+    }
+
+    private void look() {
+        long t = SystemClock.elapsedRealtime();
+        if (live == null || asked != 0 && t - asked < EVERY) return;
+        asked = t;
+        Live l = live;
+        JOB.execute(() -> {
+            try {
+                int v = l.check();
+                Log.i("Futat", "live check: now " + l.version() + " ready " + v + (l.tooOld() ? " app too old" : ""));
+                if (v > 0 || l.tooOld()) runOnUiThread(this::tell);
+            } catch (IOException e) {
+                Log.i("Futat", "live check failed: " + e.getMessage());
+                asked = 0; // بلا إنترنت: نعيد عند العودة إلى التطبيق
+            }
+        });
+    }
+
+    private void tell() {
+        if (web != null) web.evaluateJavascript("window.appUpdate&&appUpdate()", null);
+    }
+
+    /** ما تراه اللعبة من التطبيق. لا يأخذ أي عنوان أو ملف من الصفحة. */
+    private class Bridge {
+        @JavascriptInterface
+        public int version() {
+            return live == null ? 0 : live.version();
+        }
+
+        @JavascriptInterface
+        public int ready() {
+            return live == null ? 0 : live.ready();
+        }
+
+        @JavascriptInterface
+        public boolean old() {
+            return live != null && live.tooOld();
+        }
+
+        @JavascriptInterface
+        public void ok() {
+            if (live != null) JOB.execute(live::confirm);
+        }
+
+        @JavascriptInterface
+        public void apply() {
+            runOnUiThread(() -> {
+                try {
+                    if (web == null || live == null || !live.apply()) return;
+                    Log.i("Futat", "live applied " + live.version());
+                    web.clearCache(true);
+                    web.loadUrl("https://" + HOST + "/index.html");
+                } catch (IOException e) {
+                    Log.w("Futat", "live apply", e);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void get() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(APK)));
+                } catch (RuntimeException e) {
+                    Log.w("Futat", "no browser", e);
+                }
+            });
+        }
     }
 
     private class Client extends WebViewClient {
@@ -88,7 +233,7 @@ public class MainActivity extends Activity {
                     String type = MIME.get(path.substring(path.lastIndexOf('.') + 1));
                     boolean text = type != null && (type.startsWith("text") || type.endsWith("json"));
                     return new WebResourceResponse(type == null ? "application/octet-stream" : type,
-                            text ? "utf-8" : null, 200, "OK", head, getAssets().open("www" + path));
+                            text ? "utf-8" : null, 200, "OK", head, file(path.substring(1)));
                 } catch (IOException ignored) {
                     // غير موجود
                 }
@@ -159,6 +304,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        look();
     }
 
     @Override

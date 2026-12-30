@@ -27,6 +27,10 @@ jobs:
           done
       - name: Game files
         run: python3 tools/assets.py fonts app/src/main/assets/www
+      - name: Updater test
+        run: |
+          javac -encoding UTF-8 -d /tmp/o app/src/main/java/com/mahdi/futat/Live.java tools/test/LiveTest.java
+          java -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -cp /tmp/o com.mahdi.futat.LiveTest
       - name: Build
         run: gradle :app:assembleRelease --no-daemon --stacktrace
       # النسخة هنا بلا توقيع. مفتاح التوقيع عند صاحب اللعبة وحده، ولا يوضع في المستودع.

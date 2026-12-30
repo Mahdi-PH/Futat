@@ -1,5 +1,5 @@
 """يجهّز ملفات اللعبة داخل التطبيق: game/ + الخطوط + app.js.   الاستعمال: assets.py مجلد_الخطوط مجلد_الناتج"""
-import pathlib, re, shutil, sys
+import hashlib, os, pathlib, re, shutil, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 fonts, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
@@ -28,4 +28,11 @@ assert n == 1, 'account.js غير موجود في index.html'
 (out / 'index.html').write_text(page)
 for js in ('app.js', 'cloud.js'):
     shutil.copy(root / 'tools' / js, out / js)
+# قائمة الملفات وبصماتها: يقارن بها المحدّث ليعرف ما تغيّر
+shell = re.search(r'int SHELL = (\d+)', (root / 'app/src/main/java/com/mahdi/futat/Live.java').read_text())[1]
+rows = [f'version {os.environ.get("BUILD_NO", "1")}', f'shell {shell}']
+for f in sorted(p for p in out.rglob('*') if p.is_file()):
+    d = f.read_bytes()
+    rows.append(f'{hashlib.sha256(d).hexdigest()} {len(d)} {f.relative_to(out).as_posix()}')
+(out / 'live.txt').write_text('\n'.join(rows) + '\n')
 print('جاهز:', sum(1 for f in out.rglob('*') if f.is_file()), 'ملفًا')
