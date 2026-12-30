@@ -251,6 +251,7 @@ public class MainActivity extends Activity {
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             /* إن أغلق النظام محرك العرض لقلة الذاكرة، تعود اللعبة من آخر حفظ */
+            Log.w("Futat", "renderer gone, crashed=" + d.didCrash());
             if (web != null) {
                 ((ViewGroup) web.getParent()).removeView(web);
                 web.destroy();
