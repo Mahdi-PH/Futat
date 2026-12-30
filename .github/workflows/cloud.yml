@@ -12,9 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/cloud_test.py
-      - name: Download link # 1.0.5
+      - name: Download link
         run: |
           curl -fsSL -D h.txt -o Futat.apk https://github.com/Mahdi-PH/Futat/raw/download/Futat.apk
           grep -i '^content-type\|^HTTP' h.txt
           sha256sum Futat.apk
+          git fetch -q --depth 1 origin download && git show FETCH_HEAD:Futat.apk | cmp - Futat.apk && echo same-as-branch
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs Futat.apk | head -2
