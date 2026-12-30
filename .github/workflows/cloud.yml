@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/cloud_test.py
-      - name: Download link
+      - name: Download link # 1.0.5
         run: |
           curl -fsSL -D h.txt -o Futat.apk https://github.com/Mahdi-PH/Futat/raw/download/Futat.apk
           grep -i '^content-type\|^HTTP' h.txt
