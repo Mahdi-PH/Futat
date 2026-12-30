@@ -22,10 +22,12 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-/** فُتات: اللعبة كاملة داخل التطبيق، وتعمل بلا إنترنت. */
+/** فُتات: اللعبة كاملة داخل التطبيق، وتعمل بلا إنترنت. الحساب وحده يحتاج اتصالًا. */
 public class MainActivity extends Activity {
     /* نطاق محجوز من Google لملفات التطبيقات. لا تغيّره: تقدم اللاعب محفوظ تحته. */
     private static final String HOST = "appassets.androidplatform.net";
+    /* خادم الحسابات: العنوان الخارجي الوحيد المسموح */
+    private static final String CLOUD = "znlgatlbnaaurlmfjcgf.supabase.co";
     private static final Map<String, String> MIME = new HashMap<>();
 
     static {
@@ -77,6 +79,7 @@ public class MainActivity extends Activity {
     private class Client extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            if (CLOUD.equals(r.getUrl().getHost()) && "https".equals(r.getUrl().getScheme())) return null;
             String path = r.getUrl().getPath();
             Map<String, String> head = new HashMap<>();
             head.put("Cache-Control", "no-cache");
@@ -90,7 +93,7 @@ public class MainActivity extends Activity {
                     // غير موجود
                 }
             }
-            /* لا شيء يُطلب من خارج التطبيق */
+            /* لا شيء آخر يُطلب من خارج التطبيق */
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", head,
                     new ByteArrayInputStream(new byte[0]));
         }

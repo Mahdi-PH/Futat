@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency: apk
 jobs:
   build:
@@ -38,5 +38,9 @@ jobs:
           "$T/aapt2" dump badging out/Futat-unsigned.apk | tee out/info.txt | head -12
           "$T/zipalign" -c -v 4 out/Futat-unsigned.apk | tail -1 | tee -a out/info.txt
           ls -la out
-      - uses: actions/upload-artifact@v4
-        with: { name: futat-unsigned, path: out/, retention-days: 14 }
+      # النسخة غير الموقّعة في فرع build وحده، ويُستبدل في كل مرة
+      - name: Keep
+        run: |
+          cd out && git init -q -b build && git add -A
+          git -c user.name=futat-build -c user.email=futat-build@users.noreply.github.com commit -qm "بناء $BUILD_NO"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build

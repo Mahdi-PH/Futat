@@ -23,6 +23,9 @@ page, n = re.subn(r'<link rel="stylesheet"[^>]*fonts\.googleapis\.com[^>]*>', '<
 assert n == 1, 'رابط الخطوط تغيّر في index.html'
 page, n = re.subn(r'(<script src="ui\.js"></script>)', r'\1\n<script src="app.js"></script>', page)
 assert n == 1, 'ui.js غير موجود في index.html'
+page, n = re.subn(r'(<script src="account\.js"></script>)', r'<script src="cloud.js"></script>\n\1', page)
+assert n == 1, 'account.js غير موجود في index.html'
 (out / 'index.html').write_text(page)
-shutil.copy(root / 'tools' / 'app.js', out / 'app.js')
+for js in ('app.js', 'cloud.js'):
+    shutil.copy(root / 'tools' / js, out / js)
 print('جاهز:', sum(1 for f in out.rglob('*') if f.is_file()), 'ملفًا')
