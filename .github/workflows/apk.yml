@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency: apk
 jobs:
   build:
@@ -38,6 +38,5 @@ jobs:
           "$T/aapt2" dump badging out/Futat-unsigned.apk | tee out/info.txt | head -12
           "$T/zipalign" -c -v 4 out/Futat-unsigned.apk | tail -1 | tee -a out/info.txt
           ls -la out
-      - name: Draft
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "build-$BUILD_NO" out/* --draft --title "بناء $BUILD_NO (غير موقّع)" --notes "" --target "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with: { name: futat-unsigned, path: out/, retention-days: 14 }
