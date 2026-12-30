@@ -170,6 +170,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 <section class="scr" id="s-ctl" hidden><div class="ctp"><h2 class="vh">رتّب أزرارك</h2><p class="a" id="cte" style="--x:413;--y:260;--w:466;--h:64"></p>
  <label class="a" for="ct-sz" style="--x:947;--y:380;--w:252;--h:80">الحجم</label><div class="a rg" style="--x:80;--y:385;--w:810;--h:70"><i></i><input type="range" id="ct-sz" min=".8" max="1.35" step=".05"></div><label class="a" for="ct-op" style="--x:947;--y:510;--w:252;--h:80">الوضوح</label><div class="a rg" style="--x:80;--y:515;--w:810;--h:70"><i></i><input type="range" id="ct-op" min=".35" max="1" step=".05"></div>
  <button class="a gb pr" id="ctr" style="--x:709;--y:656;--w:440;--h:116"><span class="fit">الأصل</span></button><button class="a gb" id="cto" style="--x:145;--y:652;--w:440;--h:122"><span class="fit">تم</span></button></div><p class="cth">اسحب أي زر إلى حيث يرتاح إصبعك.</p></section>
+<div id="film" aria-hidden="true" hidden><i></i><i></i><div><small id="fk"></small><b id="fn"></b><span id="fs"></span></div><em>اضغط للتخطي</em></div>
 <div id="cin" aria-hidden="true"><b id="cint"></b><span id="cins"></span></div>
 <div id="obt" role="status" hidden></div>
 <div id="hud" hidden>
@@ -250,6 +251,8 @@ addEventListener('error',e=>{const o=document.getElementById('oops');if(!o.hidde
 <script src="spoil.js"></script>
 <script src="pages.js"></script>
 
+<script src="film.js"></script>
+<script src="rage.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

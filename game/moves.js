@@ -31,8 +31,8 @@ const cine=(o,T,k,title,sub)=>{if(calm.matches&&!title)return;CIN={t:T,T,k,o};if
 const WCOL={fork:[.35,.75,2.6],spoon:[2.6,1.5,.2],sticks:[2.8,.45,.15],pan:[.9,.6,2.4],pin:[2.6,1.2,.25]};
 const drawFeel=dt=>{for(let i=DEC.length;i--;){const d=DEC[i];d.t-=dt;if(d.t<=0){DEC.splice(i,1);continue}flat.push({m:ME.disc,B:[trs([d.x,.045+i*.0012,d.z],[0,d.a,0],[d.r,1,d.r])],s:[d.r,1,d.r],c:stage===2?[.05,.22,.38]:stage===3?[.9,.20,.02]:[.05,.022,.012],a:d.s,k:29,g:Math.min(1,d.t*.7)*(stage===3?.8:.9)})}
  for(const f of fx){const u=1-f.t/f.T;
-  if(f.k==='dust')for(let i=0;i<f.n;i++){const a=i/f.n*TAU+f.x,r=f.r*(.45+.75*(1-(1-u)**2));sprite(f.x+Math.sin(a)*r,.25+u*.55,f.z+Math.cos(a)*r,(.42+u*.65)*Math.min(1.5,f.r*.55),f.c,.42*(1-u),19)}
-  if(f.k==='lum')glow(f.x,f.z,f.r*(.6+.4*u),f.c,1-u);
+  if(f.k==="dust")for(let i=0;i<f.n;i++){const a=i/f.n*TAU+f.x,r=f.r*(.45+.75*(1-(1-u)**2));sprite(f.x+Math.sin(a)*r,.25+u*.55,f.z+Math.cos(a)*r,(.42+u*.65)*Math.min(1.5,f.r*.55),f.c,.42*(1-u),19)}
+  if(f.k==='shock'||f.k==='rays'||f.k==='pf')drawFilmFx(f);if(f.k==='lum')glow(f.x,f.z,f.r*(.6+.4*u),f.c,1-u);
   if(f.k==='slash'){const s=f.R*1.12;spr.push({m:ME.disc,B:[trs([P.x,.85+(f.big?.1:0),P.z],[0,f.a,f.dir*.10],[s*f.dir,1,s])],s:ONE,c:f.c,a:1.05,k:28,g:u+(f.big?2:0)});glow(P.x+Math.sin(f.a)*.9,P.z+Math.cos(f.a)*.9,f.R*1.3,f.c,.22*(1-u))}
   if(f.k==='ball')glow(f.x,f.z,3.6,[2.6,.85,.12],.75);if(f.k==='nova')glow(f.x,f.z,f.r*1.9,f.c,.55*(1-u));if(f.k==='storm')glow(f.x,f.z,4.2,f.hot?[2.4,.7,.1]:[.9,.45,.12],f.hot?.7:.35);
   if(f.k==='spark'){glow(f.x,f.z,f.big?3:1.9,[2.2,1.5,.6],.55*(1-u));const n=f.big?7:4;for(let i=0;i<n;i++){const a=i*2.39+f.x*7+f.z*3,r=(.35+u*(f.big?2.3:1.4));for(let j=0;j<3;j++)sprite(f.x+Math.sin(a)*r*(1-j*.13),1+Math.cos(a*1.7)*r*.55*(1-j*.13),f.z+Math.cos(a)*r*(1-j*.13),(.17-j*.04)*(1-u*.6),[3.0,1.5+j*.3,.25],(1-u)*.95,19)}}
