@@ -2,6 +2,7 @@ name: APK
 on:
   push:
     branches: [main]
+    paths: ['game/**', 'app/**', 'tools/a*', 'tools/cloud.js', '*.gradle', 'gradle.properties', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write

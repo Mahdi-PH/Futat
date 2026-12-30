@@ -1,0 +1,14 @@
+name: Accounts server
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'tools/cloud*', '.github/workflows/cloud.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/cloud_test.py
