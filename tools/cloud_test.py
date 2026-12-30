@@ -19,24 +19,27 @@ def ok(n, v):
     print('ok ' if v else 'XX ', n); bad += not v
 s, h, _ = req('/rest/v1/rpc/futat_get', method='OPTIONS', head={'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'apikey,content-type'})
 ok(f'preflight {s} {h.get("Access-Control-Allow-Headers")}', s in (200, 204) and 'apikey' in (h.get('Access-Control-Allow-Headers') or '').lower())
-n, pin, pin2 = 'فحص ' + secrets.token_hex(4), '604913', '815027'
+n, pin, pin2 = 'فحص ' + secrets.token_hex(4), 'Khubz#77x', 'خبز وجبن 7'
 S = lambda r: json.dumps({'st': {'runs': r}, 'cafe': {}, 'txt': 'خبز'}, ensure_ascii=False)
-ok('weak', call('new', key=n, name=n, pin='123456', save=S(1), dev='a')['e'] == 'weak')
+ok('weak', call('new', key=n, name=n, pin='90817263', save=S(1), dev='a')['e'] == 'weak')
 a = call('new', key=n, name=n, pin=pin, save=S(1), dev='a'); ok('new', a['ok'] and a['n'] == n)
 try:
     ok('taken', call('new', key=n, name=n, pin=pin, save=S(1), dev='b')['e'] == 'taken')
-    ok('wrong pin', call('in', key=n, pin='111119')['e'] == 'pin')
+    ok('lookalike taken', call('new', key='x', name=n.replace('فحص ', 'فـحَص_'), pin=pin, save=S(1), dev='b')['e'] == 'taken')
+    ok('wrong pin', call('in', key=n, pin='Wrong#901')['e'] == 'pin')
     b = call('in', key=n, pin=pin); ok('login brings save', b['save'] == S(1) and b['tk'] != a['tk'])
     ok('put', call('put', token=a['tk'], save=S(2), rev=2, dev='a', keep=False)['ok'])
     ok('stale put refused', call('put', token=b['tk'], save=S(9), rev=2, dev='b', keep=False)['e'] == 'rev')
     ok('get', call('get', token=b['tk'])['save'] == S(2)); ok('fake token', call('get', token='x')['e'] == 'out')
     ok('pin change', call('pin', token=a['tk'], pin=pin2)['ok'] and call('get', token=b['tk'])['e'] == 'out' and call('get', token=a['tk'])['ok'])
     ok('big save refused', not call('put', token=a['tk'], save=S(1) + ' ' * 200001, rev=3, dev='a', keep=False)['ok'])
-    for t in ('players', 'sessions', 'cfg'):
+    for t in ('players', 'sessions', 'cfg', 'names'):
         for hd in ({}, {'Accept-Profile': 'game'}):
             s, _, x = req(f'/rest/v1/{t}?select=*', head=hd); ok(f'table {t} closed {s}', s >= 400)
     s, _, x = req('/rest/v1/rpc/open', {'p_player': '00000000-0000-0000-0000-000000000000'}, head={'Content-Profile': 'game'}); ok(f'inner function closed {s}', s >= 400)
 finally:
     ok('delete', call('del', token=a['tk'], pin=pin2)['ok'] or call('del', token=a['tk'], pin=pin)['ok'])
 ok('gone', call('in', key=n, pin=pin2)['e'] == 'none')
+ok('name stays reserved', call('new', key=n, name=n.replace(' ', '_'), pin=pin, save=S(1), dev='z')['e'] == 'taken')
+ok('official name reserved', call('new', key='x', name='فُتات', pin=pin, save=S(1), dev='z')['e'] == 'taken')
 sys.exit(bad and 1)
