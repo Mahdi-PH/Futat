@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فُتات</title>
+<meta name="claude:search" content="فُتات (Futat): an Arabic 3D action roguelite game for phones, similar in genre to Hades. A chef fights waves of kitchen creatures and three giant beasts (a purple monster, a thief raccoon and an angry crab) with utensils, spells and dodges, protects a dish of food from cartoon food germs and their queen, then seats guests at the Grand Table. Painted purple-and-gold menus, a daily kitchen fire, exams, companions, and a player account with a username and PIN that keeps progress. لعبة أكشن روجلايت طباخ ووحش وميكروبات الطعام.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preload" as="image" href="ui/bg1.webp"><link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--plum:#2b1236;--deep:#1a0a22;--plum2:#432055;--red:#d23a2a;--white:#fff8ef;--gold:#ffc94d;--soft:#d9c6dd}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--deep);color:var(--white);font:500 16px/1.45 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3,.f{font-family:'Baloo Bhaijaan 2',Lalezar,Tajawal,Tahoma,sans-serif;font-weight:800;line-height:1.15;margin:0}p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.go{background:linear-gradient(#ffd976,#f5ac2b);color:#3a1408;font:800 24px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;border-radius:16px;padding:15px 24px;width:100%;box-shadow:0 5px 0 #a35d10}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a35d10}.go:disabled{filter:grayscale(.8);opacity:.55}
+.alt{background:var(--plum2);border-radius:14px;font:800 20px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;padding:13px 18px;width:100%;box-shadow:0 4px 0 #1f0d29}
+/* المربع: وحدة كل المهارات في اللعبة */
+.sq{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--plum) center/cover;border:3px solid var(--c,#7d5a8c);padding:0;min-height:0;display:block}
+.sq b{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,#12061aee 45%);font:700 14px/1.15 Tajawal,sans-serif;padding:16px 4px 6px;text-align:center}
+.sq em{position:absolute;top:5px;inset-inline-start:5px;font:700 13px/1 Tajawal,sans-serif;background:var(--gold);color:#3a1408;border-radius:6px;padding:4px 7px}
+.sq em.r{background:var(--red);color:var(--white)}.sq em.x{background:#5a4a60;color:var(--white)}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;z-index:2;padding:max(14px,env(safe-area-inset-top,0px)) 16px max(18px,env(safe-area-inset-bottom,0px))}
+.pan.pan{background:#2b1236f2;border-radius:20px;padding:16px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.top h2{font-size:30px}.top button{width:48px;height:48px;border-radius:14px;background:var(--plum2);display:grid;place-content:center}
+.sc{overflow:auto;padding:6px;touch-action:pan-y;overscroll-behavior:contain}
+.dim{background:#14061cd9}
+.wide{max-width:560px;width:100%;margin-inline:auto}
+#fade{position:fixed;inset:0;background:var(--deep);opacity:0;pointer-events:none;z-index:4}#fade.on{animation:fd .9s}@keyframes fd{0%,30%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="مشهد اللعبة"></canvas>
+
+<style>
+#s-splash{align-items:center;text-align:center;justify-content:center}
+.logo{width:min(94vw,56vh,520px);height:auto;aspect-ratio:1;display:block;filter:drop-shadow(0 10px 18px #0009)}
+#s-splash{background:linear-gradient(#1a0a2200 0%,#1a0a2200 45%,#1a0a22e6 88%);justify-content:space-between;cursor:pointer;width:100%;color:var(--white)}
+#s-splash .lk{margin-top:4vh;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#s-splash .tg{font-size:23px;text-shadow:0 2px 0 #12061a,0 0 14px #12061a;margin-top:4px;animation:rise .6s 1.1s both}
+#s-splash .pr{font-size:32px;margin-bottom:7vh;text-shadow:0 3px 0 #12061a;animation:pulse 1.5s 1.6s infinite both}
+
+@keyframes ju{0%{transform:translateY(-20px)}45%{transform:translateY(13px)}60%{transform:translateY(10px)}100%{transform:none}}
+@keyframes jl{0%{transform:translateY(20px)}45%{transform:translateY(-13px)}60%{transform:translateY(-10px)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}@keyframes rise{from{transform:translateY(16px);opacity:0}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+<section class="scr art sm" id="s-load" hidden><div class="stg" data-bg="bgz8"><div class="a" id="lgr" style="--x:289;--y:1126;--w:606;--h:36"><b id="pb"></b></div><p class="a" id="lpc" style="--x:372;--y:1262;--w:280;--h:72"></p><p class="a" id="load" role="status" style="--x:112;--y:1384;--w:800;--h:60"><span id="pn">نفرش المائدة</span></p><button class="alt" id="lb" hidden>القائمة الرئيسية</button></div></section>
+
+<button class="scr art" id="s-splash" style="--bg:url(ui/bg1.webp)" onclick="window.tapped=1" aria-label="فُتات. هنا تُطبخ الأساطير. اضغط للعب"><span class="stg" data-bg="bg1" style="--bg:url(ui/bg1.webp);--s:min(calc(100vw/905),calc(100vh/1536));--ty:max(0px,calc((100vh - 1536*var(--s))*.46))"><span class="a" id="tag" style="--x:262;--y:333;--w:510;--h:74">هنا تُطبخ الأساطير</span><img class="a" id="bpress" src="ui/b-press.webp" alt="" style="--x:231;--y:1357;--w:563;--h:171"></span></button>
+
+<style>
+</style>
+<section class="scr art" id="s-menu" hidden><div class="stg" data-bg="bg2">
+ <button class="a" id="play" aria-label="ابدأ الجولة" style="--x:187;--y:936;--w:651;--h:153"><img src="ui/b-start.webp" alt=""></button><nav aria-label="القائمة الرئيسية"><button class="a hs" data-go="spells" aria-label="التعويذات" style="--x:760;--y:1109;--w:197;--h:179"></button><button class="a hs" data-go="gear" aria-label="الأسلحة" style="--x:533;--y:1109;--w:197;--h:179"></button><button class="a hs" data-go="pets" aria-label="رفاقي" style="--x:312;--y:1109;--w:197;--h:179"></button><button class="a hs" data-go="book" aria-label="الوصفات" style="--x:82;--y:1109;--w:197;--h:179"></button><button class="a hs" data-go="quest" aria-label="المهام" style="--x:760;--y:1305;--w:197;--h:179"><i id=qd hidden></i></button><button class="a hs" data-go="duel" aria-label="التحديات" style="--x:533;--y:1305;--w:197;--h:179"><i class="nd" id="dqd" hidden></i></button><button class="a hs" data-go="codex" aria-label="الموسوعة" style="--x:312;--y:1305;--w:197;--h:179"></button><button class="a hs" data-go="settings" aria-label="الإعدادات" style="--x:82;--y:1305;--w:197;--h:179"></button></nav>
+ <button class="a" id="fireb" data-go="fire" style="--x:86;--w:148;--h:148"></button>
+ <button class="a" id="cafeb" data-go="cafe" aria-label="المائدة الكبرى" style="--x:790;--w:148;--h:148"><img src="ui/t-table.webp" alt=""><b>المائدة</b><i id="cfd" hidden></i></button>
+ <div class="a" id="hdr"><button id="accb" data-go="acc"><span class="av"><img src="ui/i-hero.webp" alt=""><i></i></span><b id="accn"></b></button><button id="lvlb" data-go="xbk"></button><button class="tkn" data-tk></button></div>
+ <div class="a" id="recw" style="--x:70;--y:1492;--w:884;--h:92"><p id="pd"></p><p id="recs"></p></div>
+ <div class="a svd" id="fcard" hidden style="--x:-300;--y:-300;--w:1624;--h:2136"><div class="svn"><h3 id="fct"></h3><p id="fcx"></p><button class="gb" id="fcb"><span class="fit">أشعل النار</span></button></div><button class="alt" id="fcz">لاحقًا</button></div>
+ <div class="a svd" id="obc" hidden role="dialog" aria-labelledby="oct" style="--x:-300;--y:-300;--w:1624;--h:2136"><span id="obl">انفتح لك</span><img id="obi" src="ui/lock.webp" alt=""><div class="svn"><h3 id="oct"></h3><p id="ocx"></p><button class="gb" id="ocb"></button></div><button class="alt" id="ocz">لاحقًا</button></div></div></section>
+
+<style>
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.lbl{font:800 20px/1.2 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;margin:16px 0 8px}
+.df{background:var(--plum2);border-radius:14px;border:3px solid transparent;padding:12px 6px;display:grid;gap:4px;align-content:center;text-align:center;font-size:14px;line-height:1.3}.df strong{font:800 22px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif}
+.df[aria-pressed=true]{border-color:var(--gold);background:#5a2a6e}
+.sq[aria-pressed=true]{outline:4px solid var(--gold);outline-offset:1px}
+.sq .ck{position:absolute;top:5px;inset-inline-end:5px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#3a1408;display:grid;place-content:center;font:700 14px/1 Tajawal,sans-serif}
+#s-prep,#s-pause,#s-end,#s-choose{justify-content:center}
+#rv{background:#5b1713;border-radius:12px;padding:10px 12px;margin-top:14px;font-size:15px}
+.det{background:var(--plum);border-radius:16px;padding:14px;margin-top:12px;min-height:128px}.det h3{font-size:24px}.det .tags{display:flex;gap:8px;margin:6px 0 8px}.det .tags span{background:var(--plum2);border-radius:8px;padding:3px 9px;font-size:14px}
+</style>
+<section class="scr art sm" id="s-prep" hidden><div class="stg" data-bg="bgv"><h2 class="vh">قبل أن يغلي القدر</h2><button class="a bk" data-back aria-label="رجوع" style="--x:850;--y:30;--w:130;--h:130"></button>
+ <div id="diffs"></div><button class="a hzb_" id="hzm" aria-label="جمرة أقل" style="--x:866;--y:654;--w:116;--h:116"></button><button class="a hzb_" id="hzp" aria-label="جمرة أكثر" style="--x:44;--y:654;--w:116;--h:116"></button><div class="a rib" id="hzn" role="status" style="--x:404;--y:622;--w:218;--h:54"></div><div id="hzb"></div><div class="a ink" id="hzl" style="--x:140;--y:826;--w:744;--h:130"></div>
+ <div id="myw"></div><p class="a cap" style="--x:306;--y:1036;--w:408;--h:48">اضغط الجيب لتبدّل تعويذته</p><div id="mysp"></div><button class="a gb" id="run" style="--x:250;--y:1348;--w:522;--h:130"></button>
+ <div class="a svd" id="sv" hidden style="--x:-300;--y:176;--w:1624;--h:1660"><div class="svn"><h3>تركت قدرًا على النار</h3><p id="svt"></p><button class="gb" id="resu"><span class="fit">عُد إليه</span></button></div><button class="alt" id="svx">اتركه وجهّز جولة جديدة</button></div></div></section>
+
+<style>
+.duo{display:flex}.duo i{flex:1;background:center/cover}.duo i+i{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.duo span{margin:auto;font-size:34px;color:#8d6aa0}
+
+</style>
+<section class="scr art sm" id="s-pets" hidden><div class="stg" data-bg="bgf"><h2 class="vh">رفاقي</h2><button class="a bk" data-back aria-label="رجوع" style="--x:833;--y:12;--w:132;--h:132"></button>
+ <div id="petg"></div><img class="a" id="phero" src="ui/p-hero.webp" alt="" style="--x:325;--y:340;--w:402;--h:368" hidden><div class="a" id="phat" style="--x:325;--y:340;--w:402;--h:368"></div><div class="a pl_" id="psay"></div>
+ <div class="a tg" id="pname" style="--x:322;--y:722;--w:376;--h:58"></div><div class="a pdu" id="pduo" style="--x:262;--y:779;--w:504;--h:44"></div><div class="a" id="pbone" role="img" style="--x:306;--y:825;--w:414;--h:33"><i></i><b></b></div><div id="pfood"></div><div id="ppart"></div>
+ <button class="a gb pr" id="pcode" style="--x:80;--y:1366;--w:422;--h:128"><span class="fit">رمزه لصديق</span></button><button class="a gb" id="pgo" style="--x:520;--y:1366;--w:430;--h:128"></button></div></section>
+<section class="scr art sm" id="s-book" hidden><div class="stg" data-bg="bgr"><h2 class="vh">كتاب الوصفات</h2><button class="a bk" data-back aria-label="رجوع" style="--x:839;--y:18;--w:132;--h:132"></button>
+ <div id="recg"></div><div class="a ink" id="recd" role="status" style="--x:138;--y:950;--w:786;--h:176"></div><div id="mixg"></div><p class="a cap" id="bookn" style="--x:90;--y:1452;--w:844;--h:64"></p></div></section>
+<section class="scr art sm" id="s-duel" hidden><h2 class="vh">التحديات</h2>
+<div class="stg" data-bg="bgx" id="du1" hidden><button class="a bk" data-back aria-label="رجوع" style="--x:838;--y:14;--w:130;--h:130"></button><button class="a dt" data-d="0" style="--x:526;--y:160;--w:224;--h:82"><span class="fit">اليوم</span></button><button class="a dt on" data-d="1" aria-current="true" style="--x:278;--y:158;--w:230;--h:88"><span class="fit">الامتحانات</span></button><button class="a sct" data-go="cafe" style="--x:108;--y:146;--w:160;--h:104"></button>
+ <div id="trl"></div><div class="a ink" id="trd" role="status" style="--x:268;--y:802;--w:640;--h:136"></div>
+ <p class="a cap" style="--x:80;--y:1331;--w:680;--h:46;color:var(--gold);font-weight:800">تحدَّ وحش صديقك</p><p class="a plk" style="--x:782;--y:1006;--w:206;--h:50;margin:0">رمز وحشك</p><div class="a dup" id="myn" style="--x:782;--y:1070;--w:206;--h:62"></div><div class="a dup" id="mc" dir="ltr" style="--x:782;--y:1167;--w:206;--h:62"></div><button class="a gb pr" id="copy" style="--x:782;--y:1258;--w:208;--h:84"></button>
+ <input class="a" id="codein" dir="ltr" autocomplete="off" maxlength="14" aria-label="رمز صديقك" placeholder="رمز صديقك" style="--x:72;--y:1382;--w:372;--h:74"><button class="a gb" id="cgo" style="--x:478;--y:1376;--w:272;--h:94"><span class="fit">قاتله</span></button><p class="a cap" id="cerr" role="status" style="--x:60;--y:1472;--w:900;--h:60"></p></div>
+<div class="stg" data-bg="bgd" id="du0"><button class="a bk" data-back aria-label="رجوع" style="--x:842;--y:18;--w:130;--h:130"></button><button class="a dt on" data-d="0" aria-current="true" style="--x:522;--y:154;--w:256;--h:86"><span class="fit">اليوم</span></button><button class="a dt" data-d="1" style="--x:276;--y:156;--w:232;--h:78"><span class="fit">الامتحانات</span></button><button class="a sct" data-go="cafe" style="--x:106;--y:150;--w:164;--h:104"></button>
+ <div class="a rib" id="dmn" style="--x:314;--y:540;--w:406;--h:62"></div><div class="a ink" id="dmt" style="--x:196;--y:626;--w:632;--h:86"></div><div id="daysp"></div><div class="a chp" id="pl1" style="--x:116;--y:888;--w:158;--h:56"></div><button class="a gb" id="daygo" style="--x:292;--y:872;--w:440;--h:88"></button><div class="a chp" id="dayt" style="--x:750;--y:888;--w:190;--h:56"></div>
+ <div class="a plk" id="pl2" style="--x:342;--y:966;--w:340;--h:48"></div><div id="dql"></div>
+ <div class="a hzt" id="hzt" role="status" style="--x:236;--y:1296;--w:540;--h:84"></div><div id="hzg"></div><div class="a plk" id="pl3" style="--x:786;--y:1306;--w:222;--h:52"></div><button class="a gb pr" data-go="prep" style="--x:796;--y:1376;--w:202;--h:102"><span class="fit">جهّز الجولة</span></button></div></section>
+
+<style>
+
+.st{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px}.st span{min-width:52px}.st i{flex:1;height:9px;border-radius:5px;background:#1a0a22;overflow:hidden}.st b{display:block;height:100%;background:var(--gold)}.sq.lock{filter:grayscale(.9) brightness(.55)}
+#ql{list-style:none;margin:0;padding:0;display:grid;gap:10px}#ql li{display:grid;grid-template-columns:70px 1fr;gap:12px;background:var(--plum);border-radius:15px;padding:11px;align-items:center}#ql h3{font-size:20px}#ql p{font-size:15px;line-height:1.35}#ql .rw{color:var(--gold);margin-top:4px}#ql .dn{opacity:.75}#ql .sq{width:70px}
+#esy{text-align:center;color:var(--soft);margin:0 0 14px;line-height:1.5}#eu{background:var(--plum2);border-radius:14px;padding:10px 10px 4px;margin-top:12px}
+</style>
+<section class="scr art sm" id="s-gear" hidden><div class="stg" data-bg="bgw"><h2 class="vh">الأسلحة</h2><button class="a bk" data-back aria-label="رجوع" style="--x:836;--y:16;--w:132;--h:132"></button>
+ <div id="wg"></div><img class="a" id="wh" src="ui/g-fork.webp" alt="" style="--x:120;--y:462;--w:300;--h:402"><div class="a pl_" id="wd" style="--x:494;--y:524;--w:460;--h:152"></div><div id="wb"></div><button class="a mst" id="wm" style="--x:140;--y:868;--w:260;--h:54"></button>
+ <button class="a gb" id="wgo" style="--x:216;--y:928;--w:592;--h:118"></button><div id="hg"></div><p class="a cap" id="hd" style="--x:90;--y:1462;--w:844;--h:64"></p></div></section>
+<section class="scr art sm" id="s-quest" hidden><div class="stg" data-bg="bgq"><h2 class="vh">المهام</h2><button class="a bk" data-back aria-label="رجوع" style="--x:836;--y:10;--w:128;--h:128"></button><button class="a tkn" data-tk style="--x:66;--y:34;--w:166;--h:76"></button>
+ <div id="qzg"></div><div class="a qdc" style="--x:656;--y:772;--w:280;--h:280"><img id="qzi" alt=""></div><div class="a qtt" id="qzt" style="--x:172;--y:786;--w:412;--h:72"></div><div class="a ink" id="qzd" role="status" style="--x:122;--y:874;--w:484;--h:88"></div><div class="a qbr" id="qzb" style="--x:142;--y:978;--w:434;--h:42"></div><button class="a xgo" id="qzc" hidden style="--x:112;--y:950;--w:494;--h:98"><span class="fit">استلم الجائزة</span></button>
+ <div id="qzr"></div><div id="qzs"></div><p class="a cap" id="qn" style="--x:60;--y:1478;--w:904;--h:54"></p></div></section>
+
+<section class="scr art sm" id="s-acc" hidden><div class="stg" data-bg="bga"><button class="a bk" data-back aria-label="رجوع" style="--x:842;--y:18;--w:130;--h:130"></button><h2 class="a ttl" style="--x:300;--y:46;--w:424;--h:74">حسابك</h2>
+ <img class="a" src="ui/i-hero.webp" alt="" style="--x:436;--y:182;--w:152;--h:152;border-radius:50%"><div class="a acn" id="acn" style="--x:420;--y:354;--w:184;--h:46"></div>
+ <div id="acts"><button class="a atb" data-av="new" style="--x:522;--y:436;--w:290;--h:88">حساب جديد</button><button class="a atb" data-av="in" style="--x:212;--y:436;--w:290;--h:88">دخول</button></div>
+ <form class="a" id="acf" style="--x:160;--y:648;--w:704;--h:226" autocomplete="on"><label><span>الاسم</span><input id="acu" name="username" autocomplete="username" maxlength="16" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label><label><span id="acpl">الرمز</span><input id="acp" name="password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" dir="auto" enterkeyhint="done"><button type="button" id="acy" aria-label="أظهر الرمز" aria-pressed="false"></button></label><button type="submit" hidden></button></form>
+ <div class="a" id="aci" style="--x:150;--y:640;--w:724;--h:250"></div><p class="a" id="ace" role="status" style="--x:140;--y:880;--w:744;--h:76"></p>
+ <button class="a gb" id="acg" style="--x:232;--y:1026;--w:560;--h:118"></button><button class="a atb" id="ac1" style="--x:522;--y:1170;--w:290;--h:92"></button><button class="a atb" id="ac2" style="--x:212;--y:1170;--w:290;--h:92"></button>
+ <div class="a hzt fl_" id="act" style="--x:80;--y:1290;--w:864;--h:120"></div></div></section>
+<section class="scr art sm" id="s-fire" hidden><div class="stg" data-bg="bgh"><button class="a bk" data-back aria-label="رجوع" style="--x:842;--y:18;--w:130;--h:130"></button><h2 class="a ttl" style="--x:300;--y:46;--w:424;--h:74">نار المطبخ</h2>
+ <div id="ffl"></div><div class="a chk" id="fdm" style="--x:668;--y:330;--w:200;--h:150"></div><div class="a chk" id="fhp" style="--x:156;--y:330;--w:200;--h:150"></div><div class="a plk" id="flv" role="status" style="--x:372;--y:572;--w:280;--h:54"></div><div id="fco" aria-hidden="true"></div>
+ <div class="a ink" id="ftx" style="--x:180;--y:760;--w:664;--h:106"></div><div id="fld" aria-hidden="true"></div><div class="a hzt fl_" id="flt" style="--x:90;--y:1160;--w:844;--h:92"></div><button class="a gb" id="fgf" style="--x:232;--y:1268;--w:560;--h:118"></button><div class="a hzt fr_" id="fru" style="--x:70;--y:1400;--w:884;--h:96"></div></div></section>
+<section class="scr art sm tb" id="s-cafe" hidden><div class="stg" data-bg="bgt"><h2 class="vh">المائدة الكبرى</h2><button class="a bk" data-back aria-label="رجوع" style="--x:842;--y:18;--w:126;--h:126"></button><button class="a tkn" data-tk style="--x:66;--y:26;--w:166;--h:76"></button>
+ <div id="tbl"></div></div><div class="tbp"><p class="plq" id="cfn"></p><p class="tbs" id="cfl"></p><button class="tkb" id="tkb" data-tk></button><div id="cfg"></div><div id="cfi"></div><h3 class="tbh">ما تركه الضيوف</h3><ul id="cfp"></ul><h3 class="tbh">ذكرياته</h3><div id="cfm"></div></div></section>
+<section class="scr art sm" id="s-spells" hidden><div class="stg" data-bg="bgp"><h2 class="vh">التعويذات</h2><button class="a bk" data-back aria-label="رجوع" style="--x:829;--y:10;--w:132;--h:132"></button>
+ <div id="slots"></div><div class="a ink" id="sd" style="--x:160;--y:462;--w:702;--h:114"></div><div id="sdt"></div>
+ <button class="a gb" id="eq" style="--x:158;--y:654;--w:708;--h:114"></button><div id="book"></div></div></section>
+
+<style>
+</style>
+<section class="scr art sm" id="s-codex" hidden><div class="stg" data-bg="bgz3"><h2 class="vh">الموسوعة</h2><i class="a" id="cxw" style="--x:144;--y:286;--w:736;--h:466"></i><button class="a rbk" data-back aria-label="رجوع" style="--x:878;--y:40;--w:112;--h:108"></button><div id="tabs" role="tablist"><button class="a gb pr" role="tab" data-t="beast" style="--x:752;--y:814;--w:202;--h:72"><span class="fit">الوحش</span></button><button class="a gb pr" role="tab" data-t="hero" style="--x:528;--y:814;--w:198;--h:72"><span class="fit">البطل</span></button><button class="a gb pr" role="tab" data-t="army" style="--x:303;--y:814;--w:198;--h:72"><span class="fit">الأعداء</span></button><button class="a gb pr" role="tab" data-t="world" style="--x:71;--y:814;--w:204;--h:72"><span class="fit">العالم</span></button></div><div id="foods"></div><div class="a ink" id="info" role="status" style="--x:60;--y:1212;--w:904;--h:226"></div></div></section>
+
+<style>
+</style>
+<section class="scr art sm" id="s-settings" hidden><div class="stg" data-bg="bgz2"><h2 class="vh">الإعدادات</h2><button class="a rbk" data-back aria-label="رجوع" style="--x:862;--y:46;--w:120;--h:118"></button><button class="a rb" id="hq" data-go="how" aria-label="كيف تلعب" style="--x:70;--y:50;--w:108;--h:108">؟</button><div id="setl"></div><p class="a" id="sett" role="status" style="--x:142;--y:1444;--w:740;--h:84"></p></div></section>
+<section class="scr art sm" id="s-how" hidden><div class="stg hol" data-bg="bgz6"><h2 class="vh">كيف تلعب</h2><i class="a wn" id="hwi" style="--x:168;--y:300;--w:706;--h:308"></i><button class="a rbk" data-back aria-label="رجوع" style="--x:884;--y:16;--w:120;--h:120"></button><h3 class="a" id="hwn" style="--x:222;--y:650;--w:584;--h:68"></h3><div class="a ink" id="hwt" role="status" style="--x:166;--y:782;--w:702;--h:344"></div><button class="a rbk" id="hwr" aria-label="الصفحة السابقة" style="--x:890;--y:640;--w:124;--h:124"></button><button class="a rbk" id="hwl" aria-label="الصفحة التالية" style="--x:14;--y:640;--w:124;--h:124"></button><div id="hwd"></div><button class="a gb pr" id="hall" style="--x:206;--y:1366;--w:614;--h:94"></button></div></section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:1;--m:max(12px,env(safe-area-inset-top,0px))}
+#me{position:absolute;top:var(--m);right:12px;display:flex;gap:9px;align-items:center;width:min(66vw,300px)}
+#ava{background-image:url(face.webp);width:58px;flex:none;border-color:var(--gold);border-radius:16px}
+#hpw{flex:1}.bar{position:relative;height:22px;background:#1a0a22;border-radius:8px;border:2px solid var(--white);overflow:hidden}.bar i{position:absolute;inset:0;transform-origin:right;transform:scaleX(1)}
+#hpb .l{background:#fff8ef}#hpb .h{background:linear-gradient(#8fe04a,#4b9e1e)}#hpb.mid .h{background:linear-gradient(#ffd24d,#e08a12)}#hpb.low .h{background:linear-gradient(#ff6a4d,#c0241a)}#hpb .a{background:repeating-linear-gradient(115deg,#ffb36bcc 0 6px,#d9782fcc 6px 12px)}
+.bar span{position:absolute;inset:0;display:grid;place-content:center;font:700 14px/1 Tajawal,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000}
+#mine{display:flex;gap:5px;margin-top:5px;min-height:28px}#mine .sq{width:30px;border-width:2px;border-radius:8px}
+#pause{position:absolute;top:calc(var(--m) + 4px);left:12px;pointer-events:auto;width:50px;height:50px;border-radius:14px;background:#2b1236e6;border:2px solid #6b4380;display:grid;place-content:center}
+#boss{position:absolute;top:calc(var(--m) + 82px);left:50%;transform:translateX(-50%);width:min(92%,460px)}#boss h3{font-size:18px;text-align:center;text-shadow:0 2px 0 var(--deep)}
+#bossb{height:16px}#bossb .l{background:#fff8ef}#bossb .h{background:linear-gradient(#e0559b,#8a1f8f)}#boss .bar i{transition:none}
+#parts{display:flex;gap:7px;justify-content:center;margin-top:6px}#parts .sq{width:36px;border-width:2px;border-radius:9px;border-color:#e0559b}#parts .x{filter:grayscale(1) brightness(.5)}#parts .x::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 45%,#ff5a3c 45% 55%,transparent 55%)}
+#toast{position:absolute;top:27%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--plum);border-radius:14px;padding:8px 22px;text-align:center;font-size:28px;opacity:0;transition:opacity .25s}
+#tip{position:absolute;bottom:262px;inset-inline:16px;max-width:520px;margin-inline:auto;text-align:center;background:#2b1236f2;border-radius:12px;padding:9px 12px}#tip:empty{display:none}
+#stick{position:absolute;left:14px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#2b123688;border:3px solid #fff8ef66}#stick div{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:var(--white)}
+.act{position:absolute;pointer-events:auto;border-radius:50%;background:var(--plum) center/cover;border:3px solid var(--white);font-family:'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;touch-action:none;text-shadow:0 2px 4px #000,0 0 6px #000;display:grid;place-content:end center;padding-bottom:9px!important}
+#hit{right:16px;bottom:34px;width:100px;height:100px;font-size:21px;border-color:var(--gold)}#dash{right:128px;bottom:28px;width:72px;height:72px;font-size:15px;padding-bottom:5px!important}#dash.cd{opacity:.45}
+#feast{position:absolute;right:204px;bottom:32px;width:62px;height:62px;border-radius:50%;pointer-events:auto;touch-action:none;background:conic-gradient(var(--gold) calc(var(--f,0)*1turn),#1a0a22 0);padding:5px}#feast i{display:block;width:100%;height:100%;border-radius:50%;background:var(--plum) center/cover;filter:grayscale(1) brightness(.6)}#feast.ok{box-shadow:0 0 22px 6px #ffc94daa}#feast.ok i{filter:none}#hud.left #feast{right:auto;left:204px}
+#sp{position:absolute;right:14px;bottom:146px;display:flex;gap:8px;pointer-events:auto}
+#sp .sq{width:64px;touch-action:none;box-shadow:0 0 0 2px #12061a}#sp .sq::before{content:"";position:absolute;inset:0;background:conic-gradient(#12061adb calc(var(--p,0)*1turn),transparent 0)}#sp .sq span{position:absolute;inset:0;display:grid;place-content:center;font:800 26px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;text-shadow:0 2px 4px #000}
+#sp .sq.ok{box-shadow:0 0 0 2px #12061a,0 0 14px 2px var(--c)}#sp .sq u{position:absolute;top:3px;inset-inline-start:3px;text-decoration:none;font:700 13px/1 Tajawal;background:var(--gold);color:#3a1408;border-radius:5px;padding:2px 5px}
+#hud.left #stick{left:auto;right:24px}#hud.left #hit{right:auto;left:16px}#hud.left #dash{right:auto;left:128px}#hud.left #sp{right:auto;left:14px}
+#nums{position:absolute;inset:0;overflow:hidden}#nums span{position:absolute;left:0;top:0;font:800 21px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;text-shadow:0 2px 0 #12061a,0 0 4px #12061a;opacity:0;will-change:transform}#nums .c{color:#ffc94d;font-size:29px}#nums .w{color:#b9a7bf;font-size:17px}#nums .p{color:#ff6a4d;font-size:27px}#nums .h{color:#9df06a;font-size:23px}#nums .a{color:#ffb36b}
+#nums .ar{position:absolute;left:0;top:0;width:26px;height:22px;background:#ffc94d;clip-path:polygon(0 0,100% 50%,0 100%,28% 50%);opacity:0}#nums .ar.w{background:#ff4a30}
+#nums .hb{position:absolute;left:0;top:0;width:40px;height:7px;border-radius:4px;background:#1a0a22;border:1px solid #12061a;overflow:hidden;opacity:0}#nums .hb i{display:block;height:100%;background:#ff6a4d;transform-origin:right}#nums .hb.el{width:62px;height:9px;border-color:#ffc94d}#nums .hb.el i{background:#ffc94d}
+#slowv{position:absolute;inset:0;box-shadow:inset 0 0 90px 20px #7f8cffaa;opacity:0;transition:opacity .3s}
+</style>
+<section class="scr" id="s-ctl" hidden><div class="ctp"><h2 class="vh">رتّب أزرارك</h2><p class="a" id="cte" style="--x:413;--y:260;--w:466;--h:64"></p>
+ <label class="a" for="ct-sz" style="--x:947;--y:380;--w:252;--h:80">الحجم</label><div class="a rg" style="--x:80;--y:385;--w:810;--h:70"><i></i><input type="range" id="ct-sz" min=".8" max="1.35" step=".05"></div><label class="a" for="ct-op" style="--x:947;--y:510;--w:252;--h:80">الوضوح</label><div class="a rg" style="--x:80;--y:515;--w:810;--h:70"><i></i><input type="range" id="ct-op" min=".35" max="1" step=".05"></div>
+ <button class="a gb pr" id="ctr" style="--x:709;--y:656;--w:440;--h:116"><span class="fit">الأصل</span></button><button class="a gb" id="cto" style="--x:145;--y:652;--w:440;--h:122"><span class="fit">تم</span></button></div><p class="cth">اسحب أي زر إلى حيث يرتاح إصبعك.</p></section>
+<div id="film" aria-hidden="true" hidden><i></i><i></i><div><small id="fk"></small><b id="fn"></b><span id="fs"></span></div><em>اضغط للتخطي</em></div>
+<div id="cin" aria-hidden="true"><b id="cint"></b><span id="cins"></span></div>
+<div id="obt" role="status" hidden></div>
+<div id="hud" hidden>
+ <div id="les" hidden><p id="lst" role="status"></p><button id="lsx">تخطَّ الشرح</button></div>
+ <img class="tm" src="ui/tom-l.webp" alt="" id="tml"><img class="tm" src="ui/tom-r.webp" alt="" id="tmr">
+ <div id="slowv"></div><div id="frost"></div><div id="nums"></div>
+ <button id="pause" aria-label="إيقاف مؤقت"></button><div id="coin"><i></i><span>0</span></div>
+ <div id="me"><i id="cring" hidden></i><img id="ava" src="ui/avatar.webp" alt=""><div class="bar" id="hpb" role="meter" aria-label="الصحة"><i class="l"></i><i class="h"></i><i class="a"></i><span dir="ltr"></span></div><div id="xpb" aria-hidden="true"><i></i></div><b id="xpl" aria-hidden="true"></b><em id="xpa" dir="ltr" aria-hidden="true"></em><div id="mine"></div></div>
+ <div id="boss" hidden><h3 id="bname">الوحش الجائع</h3><div class="bar" id="bossb"><i class="l"></i><i class="h"></i></div><div id="parts"></div></div>
+ <div id="goal" hidden><b id="gt"></b><i><i id="gb"></i></i></div><div id="toast" class="f" role="status"></div><div id="tip"></div>
+ <div id="lvb" role="status" hidden><img src="ui/x-medal.webp" alt=""><u></u><div><img src="ui/x-ribbon.webp" alt=""><b></b></div><p></p></div><div id="stick"><div></div></div><div id="sp"></div>
+ <button id="feast" aria-label="الوليمة الكبرى"><i></i></button><button id="duo" aria-label="اضرب مع رفيقك" hidden><i></i><u></u></button><button class="act" id="hit" aria-label="اضرب"><span>اضرب</span></button><button class="act" id="dash" aria-label="راوغ" data-c="2"><i></i><i></i></button>
+</div>
+
+<style>
+#s-choose{background:linear-gradient(#14061c99,#14061cf2 35%)}#s-choose h2{font-size:34px;text-align:center}#s-choose .sub{text-align:center;color:var(--soft);margin-bottom:14px}
+.fx{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;margin-bottom:9px}.fx .sq{width:46px;border-width:2px;border-radius:10px}.fx p{line-height:1.35}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.two button{border-radius:13px;font:800 18px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif;min-height:48px;background:var(--plum2);border:2px solid var(--gold)}.two button+button{border-color:var(--red)}.two .on{background:var(--gold);color:#3a1408}.two button+.on{background:var(--red);color:var(--white)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;text-align:center}.stats div{background:var(--plum2);border-radius:12px;padding:10px 4px;font-size:14px}.stats b{display:block;font:800 24px/1.1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif}
+.col{display:grid;gap:11px}#s-end h2{font-size:36px;text-align:center;margin-bottom:8px}#ep{text-align:center}
+</style>
+<section class="scr art flow" id="s-choose" hidden><div class="stg" data-bg="bg4"></div><div class="col2">
+ <div class="ban"><h2 id="ask"></h2></div><p id="asks"></p><div id="cards"></div><div class="vs" id="vs"></div><div id="cd"></div><button class="go" id="ok" disabled></button></div></section>
+<style>
+#s-map .wide{display:flex;flex-direction:column;min-height:0;height:100%}#mapg{display:flex;flex-direction:column;gap:0;flex:1;justify-content:center;min-height:0}
+.mr{display:flex;justify-content:center;gap:14px;position:relative;padding:9px 0}.mr+.mr{border-top:0}.mr+.mr::before{content:"";position:absolute;top:-9px;left:50%;height:18px;border-left:4px dotted #a98ab8}.mr .sq{width:min(23vw,11.5vh,104px)}.mr .sq b{font-size:13px;padding:14px 2px 4px}.mr:not(.now) .sq{opacity:.6}.mr.past .sq{filter:grayscale(.7)}.mr:first-child .sq{opacity:1;width:min(28vw,14vh,124px)}
+.sl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}.sl span{background:#2b1236e6;border-radius:9px;padding:4px 11px;font-size:14px}
+.sq.sold{filter:grayscale(1) brightness(.5)}#mapd{min-height:88px;margin:6px 0 10px;padding:11px 14px}
+#coin{position:absolute;top:calc(var(--m) + 62px);left:12px;display:flex;align-items:center;gap:6px;background:#2b1236e6;border-radius:10px;padding:3px 9px 3px 4px;font:800 18px/1 'Baloo Bhaijaan 2',Lalezar,Tajawal,sans-serif}#coin i{width:26px;height:26px;border-radius:7px;background:center/cover}
+</style>
+<section class="scr art" id="s-map" hidden><div class="stg" data-bg="bg5">
+ <button class="a" id="mapb" aria-label="إيقاف مؤقت" style="--x:70;--y:26;--w:111;--h:111"></button><div class="a ban2" style="--x:218;--y:2;--w:588;--h:155"><h2 id="mapt"></h2></div>
+ <div class="a" id="mapw" style="--x:806;--y:28;--w:150;--h:110"></div><div id="mapg"></div><p class="a" id="mapd" style="--x:374;--y:1318;--w:600;--h:46"></p>
+ <button class="a" id="mapgo" style="--x:299;--y:1360;--w:476;--h:158"></button></div></section>
+<section class="scr art sm" id="s-shop" hidden><div class="stg" data-bg="bgs"><h2 class="vh">الدكان</h2><div class="a shn" id="shh" style="--x:616;--y:166;--w:148;--h:52"></div><div class="a shn" id="shc" style="--x:332;--y:166;--w:144;--h:52"></div><div class="a ink" id="shs" role="status" style="--x:588;--y:302;--w:288;--h:128"></div>
+ <div id="shopg"></div><div class="a ink" id="shopd" role="status" style="--x:96;--y:1064;--w:832;--h:118"></div><button class="a gb" id="buy" style="--x:136;--y:1230;--w:752;--h:108"></button><button class="a gb pr" id="shopx" style="--x:168;--y:1366;--w:686;--h:90"><span class="fit">أكمل طريقك</span></button></div></section>
+<section class="scr art sm" id="s-rest" hidden><div class="stg hol" data-bg="bgz5"><h2 class="vh">استراحة الشاي</h2><div class="a shn" id="rsh" style="--x:566;--y:612;--w:120;--h:54"></div><div class="a shn" id="rsc" style="--x:268;--y:612;--w:108;--h:54"></div><div id="restg"></div><div class="a ink" id="restd" role="status" style="--x:60;--y:1212;--w:904;--h:226"></div></div></section>
+<section class="scr art sm" id="s-event" hidden><div class="stg hol" data-bg="bgz4"><h2 class="a" id="evt" style="--x:290;--y:52;--w:444;--h:80"></h2><i class="a wn" id="evi" style="--x:156;--y:436;--w:712;--h:346"></i><div class="a ink" id="evp" role="status" style="--x:62;--y:882;--w:900;--h:224"></div><div id="evb"></div></div></section>
+
+<section class="scr art sm" id="s-pause" hidden><div class="stg" data-bg="bgz1"><h2 class="vh">القدر ينتظر</h2><div id="psp"></div><button class="a gb" id="resume" style="--x:90;--y:828;--w:846;--h:152"><span class="fit">عُد إلى القتال</span></button><button class="a gb pr" data-go="settings" style="--x:534;--y:1044;--w:414;--h:114"><span class="fit">الإعدادات</span></button><button class="a gb pr" data-go="how" style="--x:76;--y:1044;--w:414;--h:114"><span class="fit">كيف تلعب</span></button><button class="a gb pr" id="restart" style="--x:534;--y:1204;--w:414;--h:114"><span class="fit">ابدأ من جديد</span></button><button class="a gb pr" id="quit" style="--x:76;--y:1204;--w:414;--h:114"><span class="fit">اخرج إلى القائمة</span></button></div></section>
+<section class="scr" id="s-mem" hidden><div class="mm"><h2 id="memn"></h2><div id="memx"></div><button class="go" id="memb">أكمل</button></div></section>
+<section class="scr art" id="s-end" hidden><div class="stg" id="endst" data-bg="bg6">
+ <div class="a" id="etb" style="--x:100;--y:4;--w:826;--h:268"><h2 id="et"></h2></div><div class="a" id="stt" style="--x:50;--y:838;--w:926;--h:344"></div><div id="es"></div>
+ <div class="a" id="xpe"><s><i></i></s><img class="bz" src="ui/x-bar.webp" alt=""><b></b><img id="xpr" src="ui/xb-0.webp" alt=""><u></u></div>
+ <div class="a" id="note" style="--x:62;--y:700;--w:900;--h:150"></div>
+ <button class="a" id="again" style="--x:203;--y:1200;--w:616;--h:160"></button><button class="a" id="home" style="--x:298;--y:1372;--w:430;--h:113" aria-label="القائمة الرئيسية"></button><button class="a" id="adl" hidden></button></div></section>
+<section class="scr art sm" id="s-xbk" hidden><div class="stg" data-bg="bgk"><h2 class="vh">دفتر الطاهي</h2><button class="a rbk" data-back aria-label="رجوع" style="--x:836;--y:6;--w:122;--h:122;background:url(ui/back.webp) center/100% 100%;transform:scaleX(-1)"></button>
+ <div id="xbm"></div><b class="a" id="xbl" style="--x:472;--y:342;--w:80;--h:80"></b><div class="a" id="xbb" style="--x:274;--y:465;--w:477;--h:53"></div><div id="xbs"></div><div class="a" id="xbt" style="--x:206;--y:1138;--w:612;--h:62"></div><button class="a gb" id="xbg" style="--x:246;--y:1334;--w:532;--h:110"></button></div></section>
+<section class="scr art sm" id="s-tix" hidden><div class="stg" data-bg="bgu"><h2 class="a ttl" style="--x:300;--y:54;--w:430;--h:70"><span class="fit">شباك التذاكر</span></h2><button class="a rbk" data-back aria-label="رجوع" style="--x:836;--y:16;--w:122;--h:122;background:url(ui/back.webp) center/100% 100%;transform:scaleX(-1)"></button>
+ <div class="a tkn bt_" id="txn" role="status" style="--x:62;--y:42;--w:156;--h:66"></div><div id="txg"></div><button class="a" id="txb" style="--x:166;--y:1272;--w:692;--h:130"></button><div class="a hzt" id="txd" role="status" style="--x:70;--y:1424;--w:884;--h:112"></div></div></section>
+<div id="tp" hidden role="dialog" aria-modal="true" tabindex="-1"><div class="stg" id="tps"></div></div><div id="tkp" role="status" hidden></div>
+<div id="xo" hidden role="dialog" aria-label="مكافأة المستوى"><div class="stg" id="xos"></div></div><div id="xpt" role="status" hidden></div>
+<div id="ad" hidden tabindex="-1" role="dialog" aria-modal="true"><div class="stg" id="ads"></div></div><div id="adx" hidden role="dialog" aria-label="إعلان"></div>
+<div id="fade"></div>
+
+<div id="oops" hidden style="position:fixed;inset:auto 12px 12px;z-index:9;background:#5b1713;color:#fff8ef;border-radius:12px;padding:10px 14px;font-size:14px;user-select:text;-webkit-user-select:text"></div>
+<script>/* يعرض أول خلل برمجي بدل التوقف الصامت */
+addEventListener('error',e=>{const o=document.getElementById('oops');if(!o.hidden||!e.message)return;o.hidden=false;o.textContent='انسكب شيء في المطبخ. أرسل هذا السطر لنصلحه: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')';setTimeout(()=>o.hidden=true,15000)});</script>
+<link rel="stylesheet" href="ui.css">
+<script src="engine.js"></script>
+<script src="models.js"></script>
+<script src="chars.js"></script>
+<script src="chars2.js"></script>
+<script src="game.js"></script>
+<script src="sprite.js"></script>
+<script src="audio.js"></script>
+<script src="spells.js"></script>
+<script src="meta.js"></script>
+<script src="depth.js"></script>
+<script src="heat.js"></script>
+<script src="moves.js"></script>
+<script src="beast.js"></script>
+<script src="foes.js"></script>
+<script src="goals.js"></script>
+<script src="map.js"></script>
+<script src="events.js"></script>
+<script src="gear.js"></script>
+<script src="cafe.js"></script>
+<script src="fire.js"></script>
+<script src="tables.js"></script>
+<script src="duo.js"></script>
+<script src="learn.js"></script>
+<script src="cloud.js"></script>
+<script src="account.js"></script>
+<script src="germs.js"></script>
+<script src="brutes.js"></script>
+<script src="dragon.js"></script>
+<script src="spoil.js"></script>
+<script src="pages.js"></script>
+
+<script src="film.js"></script>
+<script src="rage.js"></script>
+<script src="vfx.js"></script>
+<script src="juice.js"></script>
+<script src="solid.js"></script>
+<script src="xp.js"></script>
+<script src="tickets.js"></script>
+<script src="ads.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

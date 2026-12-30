@@ -1,0 +1,31 @@
+/* فُتات — أهداف الساحة: اهزم الجميع، احمِ القدر، لص الفتات، صحن الصابون، اطبخ وأنت تقاتل */
+const GOALS={kill:{n:'اهزم الجميع',t:'ثلاث موجات، ثم لقمة لكما.'},pot:{n:'احمِ القدر',t:'لا تسقط منه قطرة. مكافأته شفاء.'},thief:{n:'لص الفتات',t:'يخطف حتى 25 فتاتًا ويهرب. أمسكه، فتعود ومعها 25.'},soap:{n:'صحن الصابون',t:'قف حيث يلمع الصحن، تنل وليمة.'},cook:{n:'اطبخ وأنت تقاتل',t:'خمسة مكونات، وسلاح أقوى.'}};
+let goal=null;
+const nextGoal=()=>{const L=Object.keys(GOALS).filter(k=>k!=='dish'&&k!==run.lg&&!(k==='kill'&&run.rng()<.5));const k=L[run.rng()*L.length|0];run.lg=k;return k};
+/* الجمرة الخامسة ويوم الذهب: جندي ذهبي في كل ساحة، مهما كان هدفها */
+const goldRule=()=>HEAT(5)||run.mod==='elite';
+const goalStart=k=>{goal=null;if(k==='kill')return;const S=1+stage*.12;goal={k,x:0,z:0,t:0,sp:1.2};const G=goal;
+ if(k==='dish'){dishStart();toast(GOALS.dish.n,1.8);$('goal').className='dsh';dishUI();return}$('goal').className='';if(k==='pot'){G.T=34;G.hp=G.max=100}
+ if(k==='thief'){G.T=30;G.st=Math.min(25,run.coin||0);if(G.st){coin(-G.st);setZ(.9,()=>{num(P.x,2.8,P.z,`-${G.st} فتات`,'p');sfx('no')})}const e=spawn(7);e.max=e.hp;G.e=e;for(let i=0;i<2+Math.min(2,stage);i++)spawn(pickFoe())}
+ if(k==='soap'){G.T=32;G.L=[];for(let i=0;i<3;i++)G.L.push(isle(i));G.tk=0}
+ if(k==='cook'){G.T=5;G.n=0;G.has=0;G.L=[];for(let i=0;i<3;i++)G.L.push(ingr())}
+ for(const e of foes)e.max=e.hp;P.x=0;P.z=3.2;toast(GOALS[k].n,1.8);goalUI()};
+const isle=i=>{const a=rnd(0,TAU),r=rnd(1.5,7.5);return{x:Math.cos(a)*r,z:Math.sin(a)*r,r:2.35,t:6.5+i*2.4}};
+const ingr=()=>{const a=rnd(0,TAU);return{x:Math.cos(a)*8.2,z:Math.sin(a)*8.2,m:Math.random()*3|0}};
+const goalUI=()=>{const g=$('goal'),G=goal;g.hidden=!G||phase!=='wave';if(!G)return;const[t,v]=G.k==='pot'?[`الحساء: ${Math.min(100,G.t/G.T*100|0)}%`,G.hp/G.max]:G.k==='thief'?[`يهرب بعد ${Math.max(0,Math.ceil(G.T-G.t))} ث`,G.e?Math.max(0,G.e.hp/G.e.max):0]:G.k==='soap'?[`اصمد ${Math.max(0,Math.ceil(G.T-G.t))} ث`,1-G.t/G.T]:[`في القدر ${G.n} من ${G.T}${G.has?' · معك مكوّن':''}`,G.n/G.T];if($('gt').textContent!==t)$('gt').textContent=t;$('gb').style.transform=`scaleX(${clamp(v,0,1)})`};
+const goalEnd=(win,m)=>{const G=goal;goal=null;for(const e of foes){burst(e.x,.6,e.z,FT[e.t].c,8,4);if(win)foeDies({...e,t:e.t===4?0:e.t,mb:null})}foes=[];shots=[];zones=[];$('goal').hidden=true;P.sticky=false;sfx(win?'reward':'gulp');toast(m,2);if(win){bump('goals');upX('gl',5,'b6');xp(G.k==='dish'?XPT.dish:XPT.goal,G.k==='dish'?'حماية الطبق':'الأهداف')}
+ if(win){if(G.k==='pot'){heal(30);coin(8)}if(G.k==='thief')coin(25+(G.st||0));if(G.k==='soap')P.feast=100;if(G.k==='cook'){P.edge=(P.edge||1)+.12;coin(6)}phase='wave';waves=0;wait=1.2;run.gf=0;if(G.k==='pot'&&G.hp>=80)trial('pot');if(G.k==='thief'&&G.t<12)trial('thief')}else{phase='wave';waves=0;wait=1.2;run.gf=1;run.gmiss=1}};
+const stepGoal=(dt,ed)=>{if(goal.k==='dish'){stepDish(dt);return}const G=goal,p=P;G.t+=G.k==='cook'?0:dt;const cap=3+Math.min(3,stage)+(HEAT(1)?1:0);
+ if(goldRule()&&nodeK==='fight'&&!G.gd_&&(G.gt_=(G.gt_??6)-dt)<0){G.gd_=1;const e=spawn(stage?pickFoe():0);e.elite=1;e.hp*=2.4;e.max=e.hp;sfx('call',{x:e.x,v:.5});num(e.x,2.6,e.z,'جندي ذهبي!','c')}
+ if((G.sp-=dt)<0&&foes.length<cap&&!(G.k==='thief'&&G.t>G.T*.7)){G.sp=G.k==='thief'?4.5:rnd(1.5,2.4)-stage*.1;const e=spawn(pickFoe());e.max=e.hp;if(G.k==='pot'&&e.t!==1&&e.t!==6&&Math.random()<.65)e.tp=1}
+ if(G.k==='pot'){if(G.hp<=0){goalEnd(false,LOSE_+' انسكب الحساء');return}if(G.t>=G.T){goalEnd(true,WIN_+' استوى الحساء');return}}
+ if(G.k==='thief'){if(!G.e||G.e.hp<=0){goalEnd(true,`${WIN_} +${25+(G.st||0)} فتاتًا`);return}if(G.t>=G.T){goalEnd(false,G.st?`هرب اللص ومعه ${G.st} فتاتًا`:'هرب اللص');return}if(G.e.hp<G.lh-G.e.max*.12){G.lh=G.e.hp;loot.push({x:G.e.x,z:G.e.z,t:9,c:1})}G.lh??=G.e.hp}
+ if(G.k==='soap'){for(const q of G.L){q.t-=ed;if(q.t<=0)Object.assign(q,isle(1),{t:7.2})}const ok=G.L.some(q=>dist(q,p)<q.r+.15);G.wet=ok?0:(G.wet||0)+dt;if(!ok&&(G.tk-=dt)<=0){G.tk=.7;const i=P.inv;P.inv=0;hurt(5);P.inv=Math.max(i,.15)}if(G.t>=G.T){goalEnd(true,WIN_+' صحن يلمع');return}}
+ if(G.k==='cook'){for(const q of G.L)if(!G.has&&dist(q,p)<1){G.has=1;Object.assign(q,ingr());sfx('pick')}if(G.has&&dist(G,p)<1.9){G.has=0;G.n++;burst(0,1.6,0,[.9,.6,.2],14,4);sfx('plop',{v:1.3});num(0,3,0,`${G.n} من ${G.T}`,'c');if(G.n>=G.T){goalEnd(true,WIN_);return}}}
+ goalUI()};
+/* من يقصد القدر بدل اللاعب */
+const potAI=(e,ed,v)=>{const G=goal,d=dist(e,G);e.a=turn(e.a,ang(e,G),ed*6);if(e.s==='walk'){if(d>potGap(e))go2(e,G,v);else if(e.c<=0){e.s='wind';e.c=e.w=.7}}else if(e.c<=0){e.hitA=.25;e.s='walk';e.c=1.5;G.k==='dish'?spoil(5,e.x*.5):(G.hp-=e.t===2?11:6,num(0,2.4,0,'-'+(e.t===2?11:6),'p'));sfx('stab',{x:0});shake=Math.max(shake,.1)}};
+const drawGoal=()=>{drawSpoil();const G=goal;if(!G||G.k==='dish')return;const t=time;
+ if(G.k==='pot'||G.k==='cook'){at(M.pot,I,[0,0,0],[0,.4,Math.sin(t*9)*.015],[1,1,1],[.42,.13,.05],0,{gl:[.8,.85]});at('cyl',I,[0,1.18,0],Z,[2.0,.04,2.0],G.k==='pot'?[.75,.30,.05]:[.45,.55,.12],0,{gl:[.95,0]});for(let i=0;i<4;i++){const u=(t*.6+i/4)%1;sprite(Math.sin(i*2.4+t)*.5,1.4+u*1.8,Math.cos(i*2.4+t)*.5,.5+u*.5,[.5,.45,.4],.35*(1-u))}for(let i=0;i<4;i++)sprite(Math.sin(i*1.6)*.9,.12+Math.sin(t*14+i)*.05,Math.cos(i*1.6)*.9,.5,[2.2,.7,.1],.6);if(G.k==='pot')mark('disc',0,0,0,[1.75,1,1.75],[.95,.6,.08],.6);else mark('disc',0,0,0,[1.9,1,1.9],[.3,.9,.2],G.has?.9:.35)}
+ if(G.k==='cook'){const I3=(m,x,y,z,s)=>at([M.tomato,M.herb,M.garlic][m],I,[x,y,z],[0,t*1.5,0],m===1?[1.6*s,1.6*s,1.6*s]:[.26*s,.26*s,.26*s],WHT);for(const q of G.L){I3(q.m,q.x,.35+Math.sin(t*3+q.x)*.12,q.z,1);mark('disc',q.x,q.z,0,[.8,1,.8],[.4,1,.3],.7);sprite(q.x,.9,q.z,.9,[.5,1.2,.4],.3)}if(G.has)I3(0,P.x,3.0,P.z,1)}
+ if(G.k==='soap'){const g=Math.min(1,G.t/1.5);mark('disc',0,0,0,[8.9*AZ,1,8.9*AZ],[.40,.66,1.0],.62*g,0,20);for(let i=0;i<(LITE?22:40);i++){const a=i*2.39,r=1+(i*1.7)%11,x=Math.cos(a+t*.05)*r,z=Math.sin(a+t*.05)*r;if(G.L.some(q=>Math.hypot(q.x-x,q.z-z)<q.r))continue;const s=(.26+.18*(i%3))*g;at('ball',I,[x,.1+Math.sin(t*2+i)*.06,z],Z,[s,s,s],[.75,.85,.95],5,{sh:0})}for(const q of G.L){const w=q.t<1.6?.5+.5*Math.sin(t*16):1;mark('disc',q.x,q.z,0,[q.r,1,q.r],[.35,1.1,.45],.9*w);mark('disc',q.x,q.z,0,[q.r*.93,1,q.r*.93],[.95,.88,.78],.55*w,0,20)}}};
