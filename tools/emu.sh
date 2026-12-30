@@ -8,6 +8,7 @@ wait_(){ for i in $(seq 1 $2); do [ "$(has "$1")" = 1 ] && return; sleep 2; done
 shot(){ adb exec-out screencap -p > $S/$1.png; }
 open_(){ adb logcat -c; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r $APK | tail -1
 open_; wait_ "live version" 30; ok "starts with its own files" $(has "live version $OLD")
 wait_ "live applied $WANT" 90; shot 1; ok "updated itself without install" $(has "live applied $WANT"); sleep 25; shot 2
@@ -15,5 +16,7 @@ ok "installed app is still the old one" $(adb shell dumpsys package $P | grep -c
 adb shell input tap 540 1700; sleep 12; shot 3; L | grep -v "^-" | tail -15
 adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; sleep 4
 open_; wait_ "live version" 30; ok "stays updated offline" $(has "live version $WANT"); sleep 25; adb shell input tap 540 1700; sleep 10; shot 4; L | tail -5
+ok "still on screen" $(adb shell dumpsys activity activities | grep -m1 -i 'topResumedActivity' | grep -c $P)
+adb logcat -d | grep -iE "$P|lowmemory|lmkd|DEBUG  |sandboxed|crash|ANR in|chromium" | grep -viE "PackageManager|InputDispatcher|nativeloader|finsky" | tail -60 | cut -c1-230
 ok "no crash" $([ "$(has 'FATAL EXCEPTION')" = 0 ] && echo 1)
 exit $bad

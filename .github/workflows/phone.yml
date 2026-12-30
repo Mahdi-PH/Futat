@@ -29,6 +29,6 @@ jobs:
       - name: Shots
         if: always()
         run: |
-          cd /tmp/shots && for f in *.png; do convert $f -resize 540x -quality 82 ${f%.png}.jpg && rm $f; done
+          cd /tmp/shots
           git init -q -b phone-shots && git add -A && git -c user.name=futat-build -c user.email=futat-build@users.noreply.github.com commit -qm shots
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phone-shots
