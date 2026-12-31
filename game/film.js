@@ -14,7 +14,7 @@ const filmTick=dt=>{const F=FILM;if(!F)return;F.t+=dt;F.st+=dt;const s=F.shots[F
  if(s.on)s.on(u,dt,F.st);while(s.ev&&F.ev<s.ev.length&&F.st>=s.ev[F.ev][0])s.ev[F.ev++][1]();
  if(FILM===F&&F.st>=s.T){F.st-=s.T;F.i++;F.ev=0;if(F.i>=F.shots.length)filmEnd()}};
 /* كاميرا هذه اللحظة: المشهد، أو الرجوع منه */
-const filmCam=(eye,to,sh,dt)=>{const s=FILM&&FILM.shots[FILM.i],S=calm.matches?0:Math.min(.8,shake)*.16;
+const filmCam=(eye,to,sh,dt)=>{const s=FILM&&FILM.shots[FILM.i],S=calm.matches?0:Math.min(.8,shake)*(opt.calm?.03:.12);
  if(s&&s.cam){const[e,l,f]=s.cam(Math.min(1,FILM.st/s.T)),j=()=>rnd(-S,S);FCAM=[[e[0]+j(),e[1]+j(),e[2]+j()],l,s.sh||0,f];if(FILM.live&&FILM.t<.3){const q=io_(FILM.t/.3);return[mx3(eye,FCAM[0],q),mx3(to,FCAM[1],q),lerp(sh,FCAM[2],q),lerp(.7,f,q)]}return FCAM}
  if(BLN){BLN.t-=dt;const q=io_(1-BLN.t/BLN.T),c=BLN.c;if(BLN.t<=0)BLN=null;return[mx3(c[0],eye,q),mx3(c[1],to,q),lerp(c[2],sh,q),lerp(c[3],.7,q)]}return null};
 const skipFilm=()=>{if(FILM&&!FILM.live&&FILM.t>.35){sfx('tap');filmEnd()}};

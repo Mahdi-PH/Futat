@@ -216,7 +216,7 @@ const arena=dt=>{const F_=FILM&&FILM.shots[FILM.i];FOC=F_?F_.foc:11.8*AZ;tight=F
  const q2=CIN?1-Math.exp(-9*dt):q;cx+=(tx-cx)*q2;cz+=(tz-cz)*q2;zoomK+=(zk-zoomK)*(CIN?1-Math.exp(-8*dt):1-Math.exp(-2.6*dt));
  /* إن خرج الخصم أو البطل من المساحة المكشوفة ابتعدت الكاميرا قليلًا */
  if(T&&!CIN&&VP){const a=pr3(T.x,2.9*(T.sc||.7),T.z),b=pr3(P.x,0,P.z),tp=L?62:128,bt=H-(L?24:262),o=Math.max(tp-a[1],b[1]-bt,-a[0]+24,a[0]-W+24);camX=clamp(camX+(o>0?Math.min(1,o/50)*1.1:o<-34?-.22:0)*dt,1,1.45)}else camX=lerp(camX,1,Math.min(1,dt));
- const s_=calm.matches?0:Math.min(.8,shake)**1.25,t_n=time*1,n_=(a,b)=>Math.sin(t_n*a+b)*.6+Math.sin(t_n*a*1.73+b*3.1)*.4;kickTick(dt);const ox=(n_(52,1)*s_*.62+KCK.x),oz=(n_(47,4)*s_*.62+KCK.z);ROLL=calm.matches?0:n_(39,2)*s_*.020+KCK.r;cd=lerp(cd,mode==='choose'||mode==='end'?.7:1,Math.min(1,dt*3));const K=k*cd*zoomK*camX,ey=L?.70:.640,ez_=L?.715:.772;
+ const s_=calm.matches?0:Math.min(.8,shake)**1.25*(opt.calm?.2:.72),t_n=time*1,n_=(a,b)=>Math.sin(t_n*a+b)*.6+Math.sin(t_n*a*1.73+b*3.1)*.4;kickTick(dt);const ox=(n_(52,1)*s_*.62+KCK.x),oz=(n_(47,4)*s_*.62+KCK.z);ROLL=calm.matches?0:n_(39,2)*s_*.020+KCK.r;cd=lerp(cd,mode==='choose'||mode==='end'?.7:1,Math.min(1,dt*3));const K=k*cd*zoomK*camX,ey=L?.70:.640,ez_=L?.715:.772;
  {const e_=[cx+ox,K*ey,cz+K*ez_+oz],t_=[cx+ox,ty,cz+oz],c=filmCam(e_,t_,sh,dt);c?camera(c[0],c[1],c[2],c[3],F_&&F_.hx&&W>H*1.1&&FILM?.34:0):camera(e_,t_,sh)}lightPool(dt,T);drawAir();worldDraw(Math.min(stage,LASTS));drawAim();drawFeel(dt);drawDuo();
  for(const z of zones){if(z.k==='honey')mark('disc',z.x,z.z,z.x,[z.r*1.1,1,z.r*1.1],[.75,.30,.02],Math.min(1,z.t*1.5),0,20);if(z.k==='bolt')mark('disc',z.x,z.z,0,[z.r,1,z.r],[.9,.42,.01],.75,1-z.t/z.T);if(z.k==='blast')mark('disc',z.x,z.z,0,[z.r,1,z.r],[.30,.06,.42],.7,1-z.t/.4);if(z.k==='arc'){if(!z.v_){z.v_=1;vZap([z.x+rnd(-1,1),8,z.z+rnd(-1,1)],[z.x,.15,z.z],.75,undefined,.26,3);vWave(z.x,z.z,z.r*2,[2.6,1.4,.10],.4);vStar(z.x,.4,z.z,1.5,[2.7,1.8,.4],.18);vAsh(z.x,z.z,z.r*.8,1.8,[2.2,1.4,.3])}}}
  if((mode!=='end'||P.hp>0)&&!(F_&&F_.nh)){P.nut=has('nut')&&P.shield>=1;drawHero(P,dt)}for(const e of foes)dFoe(e);jDraw();drawGoal();
@@ -241,7 +241,7 @@ const pace=raw=>{if(raw>220||TW)return;FQ.push(raw);if(FQ.length<45)return;const
 pace.b=pace.n=0;const keepT=()=>{GT[GF[opt.gfx]?opt.gfx:'auto']=tier;gtSave()};
 let CU=null,dt0=0;const frame=now=>{requestAnimationFrame(frame);const raw=now-last;/* شاشات 120 هرتز: 60 إطارًا تكفي، ولا يسخن الهاتف */if(raw<(half?30:10))return;last=now;if(PAINT.includes(cur)||!R3||cur==='load'){/* الصعود درجة يتم بين المعارك، فلا تراه */if(pace.w&&R3&&!TW){pace.w=0;pace.up=1;FQ=[];setTier(tier-1);keepT()}list.length=flat.length=spr.length=0;return}
  {const m=PHONE&&cur!=='codex';if(m!==MSL){MSL=m;dirty=true}}/* الموسوعة شخصية واحدة قريبة: تنعيم كامل للحواف */
- const still=cur==='pause'||(mode==='play'&&cur!=='play');if(still&&!dirty)return;let dt=still?0:Math.min(.1,raw/1000||0);time+=dt;hurtFx=Math.max(0,hurtFx-dt*2.2);shake=Math.max(0,shake-dt);
+ const still=cur==='pause'||(mode==='play'&&cur!=='play');if(still&&!dirty)return;let dt=still?0:Math.min(.1,raw/1000||0);time+=dt;hurtFx=Math.max(0,hurtFx-dt*2.2);shake=Math.max(0,shake-dt*1.7);
  if(!window.noQ&&!still&&mode==='play'&&cur==='play')pace(raw);
  /* الزمن الحقيقي يُقسم إلى خطوات: الإطار البطيء لا يبطئ اللعبة */
  dt0=0;for(let left=dt,n=0;n<4&&(left>1e-4||!n);n++){let d=Math.min(.034,left);left-=d;if(stop>0){stop-=d;d=0}if(slo>0){slo-=d;d*=.3}

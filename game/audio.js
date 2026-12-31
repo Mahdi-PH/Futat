@@ -20,8 +20,18 @@ const lastP={};let live=0;
 const voice=(ac,k,when,gain,rate,to,pan=0,dur=0,far=0)=>{const b=BUFS[k];if(!b)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b[0];s.playbackRate.value=rate;g.gain.value=gain;let o=s;if(far>.05){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=14000*(1-far)**1.6+1300;o=s.connect(f)}o.connect(g);if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p).connect(to)}else g.connect(to);if(dur){g.gain.setValueAtTime(gain,when+dur);g.gain.setTargetAtTime(0,when+dur,.05)}s.start(when,b[1],b[2]);return s};
 /* تشغيل مؤثر: x موضعه في الساحة (يمين/يسار)، v شدته، r سرعته. الأصوات الضخمة لها صدى أوسع */
 const BIGS=new Set(['imp','braam','boom','stomp','breakP','big_roar','big_rage','coon_roar','coon_rage','crab_roar','crab_rage','big_end','coon_end','crab_end','win','lose']);
-const sfx=(n,o)=>{try{return sfx_(n,o)}catch{}};/* خلل الصوت لا يوقف اللعبة أبدًا */
-const sfx_=(n,{x,v=1,r=1,w=0,z}={})=>{if(!AC||!BUS||!opt.vs||AC.state!=='running'||!SPR.vol[n])return;const t=AC.currentTime+w;if(t-(lastP[n]||-1)<.035||live>30)return;lastP[n]=t;const[vol,k]=SPR.vol[n],fr=x===undefined||mode!=='play'?0:clamp((Math.abs(x-P.x)-5)/11,0,.55),s=voice(AC,n+'#'+(Math.random()*k|0),t,vol*v*rnd(.88,1.05)*(1-fr*.55),r*(k>1?rnd(.95,1.06):1),BUS.sfx,x===undefined?0:clamp((x-cx)/9,-.75,.75),0,fr);if(s){if(BIGS.has(n))voice(AC,n+'#0',t,vol*v*.35,r,BUS.big);live++;s.onended=()=>live--}return s};
+/* مدير الأصوات: يجمع أصوات اللحظة الواحدة ويختار الأهم. 3 لا يُسقط: إصابتك وإنذار الخصم والانتصارات، 0 زينة */
+const P3S=new Set(['hurt','win','lose','revive','braam','reward','charge','whistle','heart','breakP','riser','start','call','tap','back']),P2S=new Set(['crit','imp','slam','boom','guard','fire','fireB','bolt','ice','iceB','storm','beam','salt','lid','broth','steam','knives','ally','blast','dash','heal','swell','stomp','chomp','splash','shing','growl','roar','no']),P0S=new Set(['step','spark','squeak','gsq','swish','pad4','spit','plop']);
+const priS=n=>P3S.has(n)||/_(roar|rage|end|r|d)$/.test(n)?3:P2S.has(n)||/_(atk|v|hurt|lol|gr)$/.test(n)?2:P0S.has(n)||/^sq\d/.test(n)?0:1;
+const GAPS={crit:.12,ready:.15,spark:.09,hitB:.07,boom:.12,stomp:.12,dash:.1};
+const SQ=[],RCT=[];let SQf=0;
+const pickS=(Q,t)=>{const pl=mode==='play'&&cur==='play',cap=opt.calm?3:4,out=[];while(RCT.length&&RCT[0]<t-1.1)RCT.shift();
+ for(const q of Q.map(([n,o])=>({n,o,t:t+(o.w||0),p:priS(n)})).sort((x,y)=>y.p-x.p)){const g=q.n==='no'?pl?1:.12:GAPS[q.n]||.035;if(q.t-(lastP[q.n]??-9)<g&&q.t>=(lastP[q.n]??-9))continue;
+  if(pl){let k=0,s=0;for(const r of RCT){if(Math.abs(r-q.t)<.05)k++;if(r>q.t-1&&r<=q.t)s++}if(q.p<3&&(k>=cap||s>=(opt.calm?9:q.p?14:9))||k>=cap+2)continue}
+  lastP[q.n]=q.t;RCT.push(q.t);const v=q.o.v??1;out.push([q.n,pl&&q.n==='no'?{...q.o,v:v*.4}:pl&&q.n==='step'&&(foes.length||B)?{...q.o,v:v*.5}:q.o])}return out};
+const flushS=()=>{SQf=0;const Q=SQ.splice(0);if(!AC||AC.state!=='running')return;for(const[n,o]of pickS(Q,AC.currentTime))try{sfx_(n,o)}catch{}};/* خلل الصوت لا يوقف اللعبة أبدًا */
+const sfx=(n,o)=>{SQ.push([n,o||{}]);if(!SQf){SQf=1;queueMicrotask(flushS)}};
+const sfx_=(n,{x,v=1,r=1,w=0,z}={})=>{if(!AC||!BUS||!opt.vs||AC.state!=='running'||!SPR.vol[n])return;const t=AC.currentTime+w;if(live>30)return;const[vol,k]=SPR.vol[n],fr=x===undefined||mode!=='play'?0:clamp((Math.abs(x-P.x)-5)/11,0,.55),s=voice(AC,n+'#'+(Math.random()*k|0),t,vol*v*rnd(.88,1.05)*(1-fr*.55),r*(k>1?rnd(.95,1.06):1),BUS.sfx,x===undefined?0:clamp((x-cx)/9,-.75,.75),0,fr);if(s){if(BIGS.has(n))voice(AC,n+'#0',t,vol*v*.35,r,BUS.big);live++;s.onended=()=>live--}return s};
 const duck=(a=.45,t=.5)=>{if(!BUS)return;const g=BUS.duck.gain,n=AC.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime(a,n,.02);g.setTargetAtTime(1,n+t*.4,t*.5)};
 /* حنجرة كل خصم: vx(من، 'atk'|'gr'|'roar'|'rage'|'hurt'|'end') */
 const vk=b=>b.mb?b.mb==='cub'?'ice':b.mb:b.bk||'big',vx=(b,k,o={})=>{const m=vk(b),n=b.mb?m+{atk:'_v',gr:'_v',hurt:'_v',roar:'_r',rage:'_r',end:'_d'}[k]:m+'_'+k,small=b.mb&&k!=='rage'&&k!=='end'&&k!=='roar';if(b.mb==='cub')o={...o,r:(o.r||1)*1.5,v:(o.v||1)*.7};if(BUFS[n+'#0'])return sfx(n,{x:b.x,...o});return sfx({atk:'growl',gr:'growl',hurt:'yelp',roar:'roar',rage:'roar',end:'yelp'}[k],{x:b.x,...o,r:(o.r||1)*(b.mb?1.4:b.bk==='coon'?1.5:b.bk==='crab'?.8:1)})};
@@ -117,12 +127,12 @@ const stepMus=(ac,to,T,st,t,I=1)=>{const L=T.L,bar=st/L|0,s=st%L,b16=bar%16,q=60
   if(has_('n')&&n[1]>=2)pl('ney',f*2,.72,0,Math.max(.14,ln*.95));
   if(has_('v'))pl('str',f<200?f*2:f,.95,0,ln*.96)}};
 /* البديل القديم إن لم تُحمّل الآلات: لحن العود وحده */
-let muT=null,muS=0,muN=0,mfT=16000,hbT=0,muI=1;
+let muT=null,muS=0,muN=0,mfT=16000,hbT=0,hbN=0,muI=1;
 const trackNow=()=>mode==='load'||cur==='splash'?null:mode==='menu'?'menu':mode==='end'?null:FILM&&!FILM.live&&!FILM.snd?null:phase==='beast'&&B?(B.bk||'big'):foes.some(e=>e.mb)?'mini':'a'+Math.min(stage,4);
 const heatNow=w=>TR[w].bs?(B&&B.ph>2||foes.some(e=>e.rg)?3:B&&B.ph>1?2:1):w[0]==='a'&&mode==='play'&&!foes.length&&!goal?0:1;
 setInterval(()=>{if(!AC||!BUS||AC.state!=='running')return;const now=AC.currentTime,w=trackNow();
  const quiet=cur==='pause'||(mode==='play'&&cur!=='play'),f=quiet?420:mode==='choose'?750:mode==='play'&&P.hp/P.max<.25?1700:P.slowT>0?600:16000;if(f!==mfT){mfT=f;BUS.lp.frequency.setTargetAtTime(f,now,.12)}
- if(mode==='play'&&cur==='play'&&P.hp/P.max<.25&&now>hbT){hbT=now+.85;sfx('heart')}
+ /* أربع نبضات تخفت، ولا تعود إلا بعد أن تتعافى وتضعف من جديد */if(mode==='play'&&cur==='play'){const h=P.hp/P.max;if(h>.35)hbN=0;else if(h<.25&&hbN<4&&now>hbT){hbT=now+.85;sfx('heart',{v:[.85,.65,.45,.28][hbN++]})}}
  if(mode==='play')room(Math.min(stage,4));else if(mode==='menu')room(0);
  if(!w){muT=null;return}if(muN<now){muN=now+.06;if(!muT)muS=0}
  if(!opt.vm)return;while(muN<now+.22){const T0=TR[muT]||TR[w];if(muT!==w&&(!muT||muS%T0.L===0||TR[w].bs)){muT=w;muS=0}const T=TR[muT];if(muS%T.L===0)muI=heatNow(muT);if(BUFS['@oud0'])stepMus(AC,BUS.mus,T,muS,muN,muI);muN+=60/(T.bpm*(muI>2?1.07:1)*(T.bs?1+Math.min(stage,4)*.02:1))/4;muS++}},55);
