@@ -258,7 +258,7 @@ const load3D=async()=>{if(NOGL){ERR3='هذا المتصفح لا يشغّل ال
  try{await loadMeshes(p=>prog3(p*.6));prog3(.6);await buildAll(p=>prog3(.6+p*.15));READY=null;
   /* ترجمة المظللات على دفعات دون تجميد الشاشة */
   const L=[dep,bg,dwn,blr,cmp,spP,...KALL.map(k=>mainV(k))];for(let i=0;i<L.length;i++){L[i].begin;L[i].begin();if(!PAR)L[i].p;prog3(.75+.10*i/L.length);await nap()}
-  for(let i=0;i<L.length;i++){let t=0;while(!L[i].done&&t++<900)await nap();L[i].p;prog3(.85+.13*i/L.length)}
+  vfP.begin;vfP.begin();for(let i=0;i<L.length;i++){let t=0;while(!L[i].done&&t++<900)await nap();L[i].p;prog3(.85+.13*i/L.length)}
   plateTex();await nap();dirty=true;R3=true;prog3(1);if(cur==='pets'||cur==='prep')go(cur,true);if(want)go(...want)}
  catch(e){ERR3='تعذّر فرش المائدة: '+String(e.message||e).slice(0,140);if(cur==='load')loadUI();console.error(e)}
  loadAudio();
