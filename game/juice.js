@@ -43,10 +43,22 @@ const dFoe=e=>{if(e.s==='wind'&&e.ws!==1&&!(e.born>0)){e.ws=1;if(!e.tp)vStar(e.x
  if(e.born>0&&mode==='play'){if(!e.bv){e.bv=1;const c=e.mb?[2.6,.5,.15]:e.t>=20?[1.2,2.0,.35]:e.elite?[2.7,1.6,.25]:[2.4,.85,.35];vx_({k:20,x:e.x,y:.1,z:e.z,l:.62,s:.5,s1:e.elite?1.7:1.25,c,wp:3.2,fd:3,vr:2.4});for(let i=0,n=vN(7);i<n;i++){const a=i/n*TAU;vx_({k:1,x:e.x+Math.sin(a)*.9,y:.1,z:e.z+Math.cos(a)*.9,vx:0,vy:rnd(3,6.5),vz:0,l:rnd(.3,.55),s:.055,s1:.015,c,st:.12})}lite_(e.x,1,e.z,c.map(v=>v*1.3),3.6,.5)}
   if(vOk(1022)&&!e.op)MODV={f:1000,dc:[2.8,1.2,.35,clamp(e.born*1.9,0,.95)]}}
  else MODM=wobble(e,e.mb?.13:.30);foeDraw(e);MODV=MODM=null};
-const dBst=(b,dt)=>{MODM=wobble(b,.055);if(b===B&&b.poof>0&&mode==='end'&&vOk(1000)){const u=clamp(1-b.poof/.32,0,1);MODV={f:1000,dc:[2.8,1.1,.15,u*.8]}}drawBeast(b,dt);MODV=MODM=null};
+/* ---------- موت الوحش: يخرّ مكانه، يتوهج من شقوقه، ثم يذوب جمرًا ورمادًا، ويطير نوره إليك خبرةً ---------- */
+const DIE={a:.40,d:1.55},DIC={big:[2.8,1.0,.16],coon:[.45,1.35,2.9],crab:[2.9,.55,.10]},DIM={big:[.34,.20,.46],coon:[.34,.38,.52],crab:[.46,.24,.20]};
+const dieGo=b=>{if(b.dy!==undefined)return;b.dy=0;b.dq=0;b.dn=0;b.flash=0;b.roar=0;b.go=false;const c=DIC[b.bk||'big'],s=b.sc;vStar(b.x,1.6*s,b.z,3.6*s,c,.3);vRune(b.x,b.z,2.7*s,c,2.0);lite_(b.x,1.7*s,b.z,c.map(v=>v*3.4),9,1.9);sfx('swell',{x:b.x,r:.7,v:.8})};
+/* نقطة على جسم الوحش: من أسفله إلى أعلاه */
+const diePt=(b,h)=>{const s=b.sc,a=rnd(0,TAU),r=Math.sqrt(Math.random())*1.55*(1-h*.35),f=Math.cos(a)*r*1.25-.15,l=Math.sin(a)*r,sn=Math.sin(b.a),cs=Math.cos(b.a);return[b.x+(sn*f+cs*l)*s,(.25+h*2.4)*s+(b.y||0),b.z+(cs*f-sn*l)*s]};
+const dieTick=(b,dt)=>{const c=DIC[b.bk||'big'],m=DIM[b.bk||'big'],s=b.sc;b.dy+=dt;b.y=Math.max(0,(b.y||0)-dt*16);const u=clamp((b.dy-DIE.a)/DIE.d,0,1);
+ if(u>0&&u<1&&(b.dq-=dt)<=0){b.dq=LQ()?.09:LITE?.05:.03;const n=LQ()?1:2;
+  for(let i=0;i<n;i++){/* رماد وجمر يتقشر عن جسمه */const p=diePt(b,Math.random()),w=rnd(.5,1.5);vx_({k:0,x:p[0],y:p[1],z:p[2],vx:rnd(-w,w),vy:rnd(.5,1.8),vz:rnd(-w,w),dr:1.1,l:rnd(.5,1.0),s:rnd(.05,.11),s1:.015,c});}
+  {const p=diePt(b,rnd(0,.6));vx_({k:4,x:p[0],y:p[1],z:p[2],vx:rnd(-.5,.5),vy:rnd(.3,.9),vz:rnd(-.5,.5),dr:1.6,l:rnd(.7,1.1),s:.4*s,s1:1.15*s,c:m,a:.34*(1-u*.5),rot:rnd(0,TAU),vr:rnd(-.6,.6)})}
+  /* نوره يطير إلى البطل */if(u>.12&&P.hp>0){const p=diePt(b,rnd(.2,.8)),l=rnd(.55,.8),g=9;vx_({k:0,x:p[0],y:p[1],z:p[2],vx:(P.x-p[0])/l,vy:(1.2-p[1])/l+g*l/2,vz:(P.z-p[2])/l,g,dr:0,l,s:.20,s1:.10,c:VGL,st:.06,pr:1});if(++b.dn%4===0){const x=P;later(l,()=>{vTwk(x.x,1.1,x.z,2,VGL,.35,.4);sfx('spark',{v:.16,r:1.1+b.dn*.012})})}}}
+ if(u>=1&&!b.df){b.df=1;/* آخر جمرة */vWave(b.x,b.z,4.6*s,c,.65);vStar(b.x,.9*s,b.z,2.2*s,c,.34);vTwk(b.x,.8*s,b.z,14,c,1.9*s,1.4);vAsh(b.x,b.z,2.1*s,3.4,c);swv(b.x,.9*s,b.z,7,.018,.6);lite_(b.x,1.2,b.z,c.map(v=>v*2.6),8,.5);sfx('shing',{x:b.x,v:.6,r:.8});sfx('swish',{x:b.x,r:.6,v:.7})}
+ return u};
+const dBst=(b,dt)=>{MODM=wobble(b,.055);if(b.dy!==undefined){const u=dieTick(b,dt),q=clamp(b.dy/.45,0,1),e=q*q*(3-2*q),k=1-.13*e,j=(1-u)*.035*Math.min(1,b.dy*4),t=trs([b.x+Math.sin(time*61)*j,0,b.z+Math.cos(time*53)*j],Z,vOk(1000)?[1+.05*e,k,1+.05*e]:[1-u,k*(1-u),1-u]);if(u>=1){MODM=null;return}MODM=mul(t,trs([-b.x,0,-b.z],Z));if(vOk(1000))MODV={f:1000,dc:[...DIC[b.bk||'big'],u>0?lerp(.10,.24,Math.min(1,u*12))+.68*u:.02+.05*e]}}drawBeast(b,dt);MODV=MODM=null};
 const DY=[];
 /* الخصم يطير مع الضربة ويذوب إلى جمر */
-const corpse=e=>{if(DY.length>7)DY.shift();const a=ang(P,e),k=e.mb?1.2:e.t===2||e.elite?2.4:4.6;DY.push({e:{...e,s:'walk',c:0,w:1,hitA:0,flash:0,frz:0,burn:0,born:0,rg:0,hp:1,at:undefined,open:0},a,vx:Math.sin(a)*k,vz:Math.cos(a)*k,vy:e.mb?1.2:3.6,h:0,l:e.mb?1.25:.58,T:e.mb?1.25:.58,c:DCO[e.lsp]||[2.8,.95,.15]})};
+const corpse=e=>{if(DY.length>7)DY.shift();const a=ang(P,e),k=e.mb?1.2:e.t===2||e.elite?2.4:4.6;DY.push({e:{...e,s:'walk',c:0,w:1,hitA:0,flash:0,frz:0,burn:0,born:0,rg:0,hp:1,at:undefined,open:0},a,vx:Math.sin(a)*k,vz:Math.cos(a)*k,vy:e.mb?.3:3.6,h:0,l:e.mb?1.25:.58,T:e.mb?1.25:.58,c:DCO[e.lsp]||[2.8,.95,.15]})};
 const dyTick=dt=>{for(let i=DY.length;i--;){const d=DY[i];d.l-=dt;if(d.l<=0){DY.splice(i,1);continue}const q=Math.exp(-3*dt);d.vx*=q;d.vz*=q;d.vy-=13*dt;d.h=Math.max(0,d.h+d.vy*dt);d.e.x+=d.vx*dt;d.e.z+=d.vz*dt;if(Math.random()<dt*(LQ()?14:LITE?24:34))vx_({k:0,x:d.e.x+rnd(-.5,.5),y:d.h+rnd(.2,1.6),z:d.e.z+rnd(-.5,.5),vx:rnd(-.6,.6),vy:rnd(1,2.8),vz:rnd(-.6,.6),dr:.8,l:rnd(.4,.9),s:rnd(.05,.11),s1:.01,c:d.c})}};
 const dyDraw=()=>{if(!vOk(1022))return;for(const d of DY){const u=1-d.l/d.T,f0=flat.length,s0=spr.length,t=Math.min(1,u*1.5)*(d.e.mb?.35:1.05),e=d.e,ca=Math.cos(d.a),sa=Math.sin(d.a);
   MODV={f:1000,dc:[...d.c,clamp(u*1.15-.06,0,1)]};MODM=mul(trs([e.x,d.h+.25*t,e.z],[0,d.a,0]),mul(trs(Z,[t,0,0]),trs(Z,[0,-d.a,0])));MODM=mul(MODM,trs([-e.x,0,-e.z]));foeDraw(e);MODV=MODM=null;flat.length=f0;spr.length=s0}};

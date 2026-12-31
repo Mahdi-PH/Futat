@@ -9,16 +9,19 @@ const WPN={
 const W_=()=>WPN[run.wpn||SAVE.wpn]||WPN.fork;
 /* ---------- المهام ---------- */
 const QUESTS=[
- {id:'spoon',n:'جامع الفتات',t:'اهزم 60 جنديًا',max:60,v:()=>SAVE.st.kills,r:'تفتح الملعقة',i:'w_spoon'},
- {id:'sticks',n:'طاهٍ مبتكر',t:'اكتشف خلطتين من خلطات التعويذات',max:2,v:()=>SAVE.mixes.length,r:'تفتح عودي الطعام',i:'w_sticks'},
- {id:'pan',n:'صديق الأنياب',t:'روّض أول وحش',max:1,v:()=>SAVE.pets.length,r:'تفتح المقلاة',i:'w_pan'},
- {id:'coin',n:'ذوّاق',t:'اكتشف 5 وصفات',max:5,v:()=>SAVE.book.length,r:'تبدأ كل جولة ومعك 15 فتاتًا',i:'coin'},
- {id:'hp',n:'قدم على البلاط الساخن',t:'نفّذ 15 مراوغة مثالية',max:15,v:()=>SAVE.cnt.pd,r:'صحتك القصوى +10 دائمًا',i:'dash'},
- {id:'feast',n:'صاحب الوليمة',t:'أطلق الوليمة الكبرى 12 مرة',max:12,v:()=>SAVE.cnt.feast,r:'تبدأ ونصف الوليمة ممتلئ',i:'fork'},
- {id:'shop',n:'وجه مألوف',t:'فز بثلاث جولات',max:3,v:()=>SAVE.st.wins,r:'أسعار الدكان أقل بالخُمس',i:'rest'},
- {id:'hat',n:'رئيس الطهاة',t:'فز على النار العالية',max:1,v:()=>SAVE.hard||0,r:'قبعة ذهبية',i:'hero'}];
+ {id:'spoon',n:'جامع الفتات',t:'اهزم 60 جنديًا',x:100,max:60,v:()=>SAVE.st.kills,r:'تفتح الملعقة',i:'w_spoon'},
+ {id:'sticks',n:'طاهٍ مبتكر',t:'اكتشف خلطتين من خلطات التعويذات',x:120,max:2,v:()=>SAVE.mixes.length,r:'تفتح عودي الطعام',i:'w_sticks'},
+ {id:'pan',n:'صديق الأنياب',t:'روّض أول وحش',x:150,max:1,v:()=>SAVE.pets.length,r:'تفتح المقلاة',i:'w_pan'},
+ {id:'coin',n:'ذوّاق',t:'اكتشف 5 وصفات',x:150,max:5,v:()=>SAVE.book.length,r:'تبدأ كل جولة ومعك 15 فتاتًا',i:'coin'},
+ {id:'hp',n:'قدم على البلاط الساخن',t:'نفّذ 15 مراوغة مثالية',x:180,max:15,v:()=>SAVE.cnt.pd,r:'صحتك القصوى +10 دائمًا',i:'dash'},
+ {id:'feast',n:'صاحب الوليمة',t:'أطلق الوليمة الكبرى 12 مرة',x:200,max:12,v:()=>SAVE.cnt.feast,r:'تبدأ ونصف الوليمة ممتلئ',i:'fork'},
+ {id:'shop',n:'وجه مألوف',t:'فز بثلاث جولات',x:300,max:3,v:()=>SAVE.st.wins,r:'أسعار الدكان أقل بالخُمس',i:'rest'},
+ {id:'hat',n:'رئيس الطهاة',t:'فز على النار العالية',x:500,max:1,v:()=>SAVE.hard||0,r:'قبعة ذهبية',i:'hero'}];
 const done=id=>SAVE.un.includes(id),needs={spoon:'spoon',sticks:'sticks',pan:'pan'},owned=w=>w==='fork'||(w==='pin'?perk('pin'):done(needs[w]));
-const checkQ=()=>{const n=QUESTS.filter(q=>!done(q.id)&&q.v()>=q.max);for(const q of n){SAVE.un.push(q.id);xp(XPT.quest,'المهام')}if(n.length)save();return n};
+/* المهمة المكتملة تنتظر أن تستلمها بيدك: SAVE.un ما استلمته، وxp.q ما أُعلن أنه اكتمل */
+const qRdy=q=>!done(q.id)&&q.v()>=q.max,qReady=()=>QUESTS.filter(qRdy);
+const checkQ=()=>{const X=SAVE.xp.q??=[],n=qReady().filter(q=>!X.includes(q.id));for(const q of n)X.push(q.id);if(n.length)save();return n};
+const qTake=id=>{const q=QUESTS.find(q=>q.id===id);if(!q||!qRdy(q))return false;SAVE.un.push(id);xp(q.x,'المهام');save();return true};
 /* ---------- القصة: سطر بعد كل جولة ---------- */
 const STORY=['وجدت شوكة أكبر مني تحت المائدة. قررت أنها لي.','الوحش لم يولد جائعًا. الجنود يهمسون باسمه حين يظنون أنني لا أسمع.','كان في هذا البيت طاهٍ واحد يطبخ للجميع، ولا يأكل.','على حافة الصحن نقش صغير: «اترك شيئًا لمن بعدك».','الوحش يعرف طعم يدي. كيف؟','وجدت مئزرًا قديمًا في درج الثلاجة. مقاسه مقاسي.','قال لي مكعّب السكر قبل أن ينكسر: كان طاهيًا مثلك.','كل ما لم يأكله الطاهي صار فتاتًا. وكل فتات تعلّم أن يغضب.','الوحش لا يطاردني ليأكلني. يطاردني لأنني أطبخ.','جلسنا الليلة على حافة الصحن، أنا وهو. لم يتكلم أحد.','سألته: ماذا كنت تطبخ؟ أشار إلى قلبه، ثم إلى المائدة الفارغة.','أظن أنني عرفت ما ينقصه. ليس طعامًا. كرسي.'];
 const storyLine=()=>{const s=STORY[Math.min(SAVE.story,STORY.length-1)],n=Math.min(SAVE.story+1,STORY.length);if(SAVE.story<STORY.length){SAVE.story++;save()}return{s,n}};
@@ -43,10 +46,15 @@ const fitAll=id=>{for(const e of $(id).querySelectorAll('.fit')){e.style.fontSiz
 /* كل مهمة: صورة التذكرة، اسم قصير لها، ثم أيقونة الهدية واسمها القصير */
 const QX={spoon:['جامع الفتات','g-spoon','الملعقة'],sticks:['طاهٍ مبتكر','g-sticks','عودا الطعام'],pan:['صديق الأنياب','g-pan','المقلاة'],coin:['ذوّاق','q-crumb','+15 فتاتًا'],hp:['البلاط الساخن','s-broth','+10 صحة'],feast:['صاحب الوليمة','feast','نصف وليمة'],shop:['وجه مألوف','qi-6','خصم الخُمس'],hat:['رئيس الطهاة','h-gold','قبعة ذهبية']};
 const QXP=[762,535,309,82],SPX=[54,168,282,395,511,623,737,850];let qsl=null;
-const questUI=()=>{const n=QUESTS.filter(q=>done(q.id)).length;qsl??=(QUESTS.find(q=>!done(q.id))||QUESTS[7]).id;const pc=q=>done(q.id)?1:Math.min(1,q.v()/q.max);
- $('qzg').innerHTML=QUESTS.map((q,i)=>{const o=done(q.id),s=q.id===qsl;return`<button class="a tk ${s?'on':''}" data-k="${q.id}" aria-pressed="${s}" aria-label="${q.n}، ${o?'مكتملة':`${Math.min(q.v(),q.max)} من ${q.max}`}" style="${A_(QXP[i%4],i>3?480:198,198,238)}"><b data-fw=".95"><span class="fit">${QX[q.id][0]}</span></b><i><u style="width:${pc(q)*100}%"></u></i>${o?'<img src="ui/q-seal.webp" alt="">':''}</button>`}).join('');
+const questUI=()=>{const n=QUESTS.filter(q=>done(q.id)).length;qsl??=(qReady()[0]||QUESTS.find(q=>!done(q.id))||QUESTS[7]).id;const pc=q=>done(q.id)?1:Math.min(1,q.v()/q.max);
+ $('qzg').innerHTML=QUESTS.map((q,i)=>{const o=done(q.id),s=q.id===qsl;const rd=qRdy(q);return`<button class="a tk ${s?'on':''} ${rd?'rdy':''}" data-k="${q.id}" aria-pressed="${s}" aria-label="${q.n}، ${o?'مكتملة':rd?'جاهزة للاستلام':`${Math.min(q.v(),q.max)} من ${q.max}`}" style="${A_(QXP[i%4],i>3?480:198,198,238)}"><b data-fw=".95"><span class="fit">${QX[q.id][0]}</span></b><i><u style="width:${pc(q)*100}%"></u></i>${o?'<img src="ui/q-seal.webp" alt="">':rd?'<em>استلم</em>':''}</button>`}).join('');
  const i=QUESTS.findIndex(q=>q.id===qsl),q=QUESTS[i],o=done(q.id),im=$('qzi'),src=`ui/qi-${i}.webp`;if(!im.src.endsWith(src)){im.src=src;im.animate?.([{transform:'scale(.7)',opacity:.2},{transform:'scale(1.05)'},{transform:'none',opacity:1}],280)}
- $('qzt').innerHTML=`<span class="fit">${q.n}</span>`;$('qzd').innerHTML=`<p data-fw="1"><span class="fit">${q.t}.</span></p><p class="rw_" data-fw="1"><span class="fit">${q.r}.</span></p>`;$('qzb').innerHTML=`<i style="width:${pc(q)*100}%"></i><b>${o?WIN_:`${Math.min(q.v(),q.max)} من ${q.max}`}</b>`;
- $('qzr').innerHTML=`<img class="a rwi ${o?'':'wt_'}" src="ui/${QX[q.id][1]}.webp" alt="" style="${A_(580,1060,146,96)}"><img class="a rwi ${o?'':'wt_'}" src="ui/spoon.webp" alt="" style="${A_(302,1060,146,96)}"><b class="a rwn" style="${A_(556,1154,192,50)}"><span class="fit">${QX[q.id][2]}</span></b><b class="a rwn" style="${A_(280,1154,192,50)}"><span class="fit">ملعقة ذهبية</span></b>`;
- $('qzs').innerHTML=SPX.slice(8-n).map(x=>`<img class="a" src="ui/q-spn.webp" alt="" style="${A_(x,1258,116,186)}">`).join('');$('qn').textContent=n===8?'ثماني ملاعق. لم يبقَ في المطبخ من لا يعرف اسمك.':`أنجزت ${n} من 8. كل ملعقة كرسي على المائدة الكبرى.`;fitAll('s-quest')};
+ $('qzt').innerHTML=`<span class="fit">${q.n}</span>`;$('qzd').innerHTML=`<p data-fw="1"><span class="fit">${q.t}.</span></p><p class="rw_" data-fw="1"><span class="fit">${q.r}.</span></p>`;$('qzb').innerHTML=`<i style="width:${pc(q)*100}%"></i><b>${o?'استلمت الجائزة':`${Math.min(q.v(),q.max)} من ${q.max}`}</b>`;$('qzc').hidden=!qRdy(q);
+ $('qzr').innerHTML=`<img class="a rwi ${o?'':'wt_'}" src="ui/${QX[q.id][1]}.webp" alt="" style="${A_(580,1060,146,96)}"><img class="a rwi ${o?'':'wt_'}" src="ui/spoon.webp" alt="" style="${A_(302,1060,146,96)}"><img class="a rwi ${o?'':'wt_'}" src="ui/x-star.webp" alt="" style="${A_(462,1064,104,88)}"><b class="a rwx" style="${A_(448,1154,132,50)}"><span dir="ltr">+${q.x}</span></b><b class="a rwn" style="${A_(556,1154,192,50)}"><span class="fit">${QX[q.id][2]}</span></b><b class="a rwn" style="${A_(280,1154,192,50)}"><span class="fit">ملعقة ذهبية</span></b>`;
+ $('qzs').innerHTML=SPX.slice(8-n).map(x=>`<img class="a" src="ui/q-spn.webp" alt="" style="${A_(x,1258,116,186)}">`).join('');$('qn').textContent=n===8?'ثماني ملاعق. لم يبقَ في المطبخ من لا يعرف اسمك.':qReady().length?qReady().length>1?`${qReady().length>2?qReady().length+' جوائز تنتظرك':'جائزتان تنتظرانك'}. اضغط المهمة المكتملة، ثم «استلم الجائزة».`:'جائزة تنتظرك. اضغط «استلم الجائزة».':`استلمت ${n} من 8. كل ملعقة كرسي على المائدة الكبرى.`;fitAll('s-quest')};
 $('qzg').onclick=e=>{const b=e.target.closest('button');if(b){qsl=b.dataset.k;sfx('tap');questUI()}};
+/* الاستلام: الجوائز تقفز، والخبرة تُحسب، ثم ينتقل الاختيار إلى الجائزة التالية */
+$('qzc').onclick=()=>{const id=qsl;if(!qTake(id))return;sfx('reward');sfx('equip');sfx('shing',{w:.12});buzz(40);questUI();const m=!calm.matches;
+ if(m){$('qzr').querySelectorAll('.rwi').forEach((e,i)=>e.animate([{transform:'none'},{transform:'translateY(-46%) scale(1.75) rotate(-8deg)',filter:'brightness(1.7)',offset:.35},{transform:'translateY(-30%) scale(1.45)',offset:.65},{transform:'none'}],{duration:900,delay:i*110,easing:'cubic-bezier(.2,1.2,.4,1)'}));$('qzg').querySelector('.on img')?.animate([{transform:'scale(3.2) rotate(-30deg)',opacity:0},{transform:'scale(.85)',opacity:1,offset:.7},{transform:'none'}],{duration:420,easing:'ease-in'});$('qzs').firstElementChild?.animate([{transform:'translateY(-120%) scale(1.5)',opacity:0,filter:'brightness(2)'},{transform:'translateY(6%)',opacity:1,offset:.75},{transform:'none'}],{duration:700,delay:260,fill:'backwards'});
+  for(let i=0;i<18;i++){const c=document.createElement('i');c.className='cf2 qcf';c.style.cssText=`--dx:${rnd(-44,44)}vw;--dy:${rnd(-34,40)}vh;background:${['#ffc93a','#ffe9a0','#ff7a2a','#b26bff','#7ee06a'][i%5]};animation-delay:${rnd(0,.15)}s`;$('s-quest').append(c);setTimeout(()=>c.remove(),1800)}}
+ clearTimeout(questUI.t);questUI.t=setTimeout(()=>{const n=qReady()[0];if(cur==='quest'&&n&&qsl===id){qsl=n.id;sfx('tap',{v:.6});questUI()}},1500)};

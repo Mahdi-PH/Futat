@@ -1,12 +1,14 @@
 /* فُتات — دفتر الطاهي: خبرة ومستوى، بطاقات نكهات، وإتقان للسلاح والتعويذة. كل أرقام التوازن هنا.
    SAVE.xp: t مجموع الخبرة، f بطاقات كل نكهة، w/s إتقان السلاح/التعويذة، ll آخر مستوى أُعلن، r آخر مستوى أُخذت جائزته، no لا تسأل عنه الآن، z قرعة البطاقات */
-const XPT={max:50,cards:40,kill:2,elite:8,mini:30,part:12,beast:40,arena:12,pd:3,pdMax:12,feast:5,goal:15,dish:25,trial:60,quest:80,guest:70,win:120,run:30,diff:{easy:.8,mid:1,hard:1.25},heat:.06,fire:.02,pet:220,spoon:5};
-const XCUM=[0,0];for(let l=1;l<XPT.max;l++)XCUM.push(XCUM[l]+Math.round((60+22*l**1.25)/10)*10);
+const XPT={base:150,grow:.08,/* كل مستوى يحتاج 8% أكثر من الذي قبله */max:50,cards:40,kill:2,elite:8,mini:30,part:12,beast:40,arena:12,pd:3,pdMax:12,feast:5,goal:15,dish:25,trial:60,guest:70,win:120,run:30,diff:{easy:.8,mid:1,hard:1.25},heat:.06,fire:.02,pet:220,spoon:5};
+const XCUM=[0,0];for(let l=1;l<XPT.max;l++)XCUM.push(XCUM[l]+Math.round(XPT.base*(1+XPT.grow)**(l-1)/5)*5);
 const lvAt=t=>{let l=1;while(l<XPT.max&&t>=XCUM[l+1])l++;return l},MCUM=[0,60,150,280,450,660,920,1230,1600,2050],mlOf=x=>{let l=1;while(l<10&&(x||0)>=MCUM[l])l++;return l};
+/* من الجدول السابق إلى هذا: يبقى مستواك، ومقدار ما قطعته منه */
+const xpMig=x=>{if(!x||x.k===2)return x;const O=[0,0];for(let l=1;l<XPT.max;l++)O.push(O[l]+Math.round((60+22*l**1.25)/10)*10);let l=1;while(l<XPT.max&&x.t>=O[l+1])l++;x.t=l>=XPT.max?XCUM[l]:Math.min(XCUM[l+1]-1,Math.round((XCUM[l]+(x.t-O[l])/(O[l+1]-O[l])*(XCUM[l+1]-XCUM[l]))*100)/100);x.k=2;x.q??=[];return x};
 /* تقدمك القديم لا يضيع: يتحول إلى خبرة مرة واحدة */
-const xpNew=()=>({t:0,f:{h:0,s:0,l:0,w:0},w:{},s:{},ll:1,r:1,no:0,z:1,hi:0});
+const xpNew=()=>({t:0,f:{h:0,s:0,l:0,w:0},w:{},s:{},ll:1,r:1,no:0,z:1,hi:0,k:2,q:[]});
 const xpInit=s=>{const q=s.st||{},c=s.cafe||{},x=xpNew();if(!q.runs)return x;const t=(q.kills||0)*2+(q.wins||0)*300+(s.tr||[]).length*60+(s.un||[]).length*80+((c.done||[]).length+(c.t||0)*13)*70+q.runs*40;x.t=Math.min(XCUM[15],Math.round(t));x.ll=x.r=lvAt(x.t);x.hi=x.ll>1?1:0;x.z=1+(q.runs*37+(q.kills||0))%997;const m=Math.min(280,q.runs*18);x.w[s.wpn||'fork']=m;for(const k of s.load||[])x.s[k]=m>>1;return x};
-SAVE.xp??=xpInit(SAVE);
+SAVE.xp??=xpInit(SAVE);xpMig(SAVE.xp);
 const XL=()=>lvAt(SAVE.xp.t),xCards=()=>Object.values(SAVE.xp.f).reduce((a,b)=>a+b,0),picks=()=>Math.max(0,Math.min(XPT.cards,XL()-1)-xCards());
 /* ملعقة ذهبية كل خمسة مستويات */
 const xSpoons=()=>XL()/XPT.spoon|0;
@@ -123,9 +125,9 @@ const xoScenes=(a,b,o={})=>{const L=[];if(rankOf(b)>rankOf(a))L.push({t:'rank',r
 const xpAsk=()=>{if(window.noQ||!picks()||SAVE.xp.no===XL()||XO)return;setTimeout(()=>{if(cur==='map'&&!XO&&picks())xoOpen([{t:'pick',up:1}],()=>{ui();save()})},420)};
 /* في القائمة: ترحيب بالدفتر أول مرة، أو مستوى وصلته خارج القتال */
 const xSoon=()=>{if(window.noQ)return;clearTimeout(xSoon.t);xSoon.t=setTimeout(xpMenu,1500)};
-const xpMenu=()=>{const X=SAVE.xp;if(window.noQ||XO||mode!=='menu'||!['menu','cafe'].includes(cur)||!$('obc').hidden||!$('fcard').hidden)return;const l=XL();
+const xpMenu=()=>{const X=SAVE.xp;if(window.noQ||XO||mode!=='menu'||!['menu','cafe','quest','duel'].includes(cur)||!$('obc').hidden||!$('fcard').hidden)return;const l=XL();
  if(X.hi){X.hi=0;X.ll=l;save();xoOpen([{t:'gift',n:'دفتر الطاهي',x:`جولاتك السابقة لم تضع. تبدأ من المستوى ${l}، ومعك ${picks()} بطاقات نكهات تختارها.${xSpoons()?xSpoons()>1?xSpoons()>2?` وربحت ${xSpoons()} ملاعق ذهبية.`:' وربحت ملعقتين ذهبيتين.':' وربحت ملعقة ذهبية.':''}`,b:'افتح الدفتر',go:'xbk'}]);return}
- if(l>X.ll){const a=X.ll;X.ll=l;const o=xpPay();save();xoOpen(xoScenes(a,l,o),()=>{if(cur==='menu')menuUI();if(cur==='cafe')cafeUI()})}};
+ if(l>X.ll){const a=X.ll;X.ll=l;const o=xpPay();save();xoOpen(xoScenes(a,l,o),()=>{if(cur==='menu')menuUI();if(cur==='cafe')cafeUI();if(cur==='quest')questUI();if(cur==='duel')duelUI()})}};
 /* ---------- نهاية الجولة: الشريط يمتلئ أمامك ---------- */
 const xpEnd=()=>{const X=SAVE.xp,g=run.xg||0,t1=X.t,t0=Math.max(0,t1-g),a=X.ll,e=$('xpe'),fl=e.querySelector('i'),bd=$('xpr');const o=xpPay();X.ll=XL();save();let last=lvAt(t0);
  const put_=t=>{const l=lvAt(t);fl.style.width=xFrac(t)*100+'%';e.querySelector('u').textContent=l;e.querySelector('b').textContent=l>=XPT.max?'المستوى الأخير':`+${Math.round(t-t0)} خبرة`;return l};bd.src=`ui/xb-${rankOf(last)}.webp`;put_(t0);cancelAnimationFrame(xpEnd.r);clearTimeout(xpEnd.t);
