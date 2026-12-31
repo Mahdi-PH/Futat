@@ -3,7 +3,7 @@
 const TKT={seat:1,pick:1,gold:2,deco:3,need:5,hp:1.35,gems:4,ing:12};
 SAVE.hf??=0;SAVE.tkn??={bc:null,own:[],tr:null,gn:0,see:0};
 /* ترقية مرة واحدة: كل ملعقة فتحت كرسيًا تُحسب مصروفة، والباقي يصير تذاكر */
-const tMig=()=>{if(CF.tv)return;const e=spoons(),x=Math.min(11,Math.max(0,e-(CF.base||0)));CF.op=Math.min(11,Math.max(x,seated()-2));CF.sp=Math.min(e,(CF.base||0)+x);CF.tv=1};
+const tMig=()=>{/* لونان استُبدلا */const T=SAVE.tkn,m={x_rain:'x_mint',t_rain:'t_snow'};T.own=T.own.map(k=>m[k]||k);T.tr=m[T.tr]||T.tr;SAVE.hat=m[SAVE.hat]||SAVE.hat;if(CF.tv)return;const e=spoons(),x=Math.min(11,Math.max(0,e-(CF.base||0)));CF.op=Math.min(11,Math.max(x,seated()-2));CF.sp=Math.min(e,(CF.base||0)+x);CF.tv=1};
 tMig();
 const tixOn=()=>CF.t>0||seated()>=TKT.need,tN=n=>n===1?'تذكرة واحدة':n===2?'تذكرتان':n<11?`${n} تذاكر`:`${n} تذكرة`;
 /* ---------- العداد في كل شاشة ---------- */
@@ -32,12 +32,10 @@ const tOpen=()=>{if(tOpen.b||chairs()>=13)return;if(tix()<TKT.seat){sfx('no');go
  tPay(TKT.seat);CF.op=(CF.op||0)+1;save();cop=0;if(calm.matches){sfx('reward');fin();return}
  tOpen.b=1;S.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{if(cur!=='cafe'){tOpen.b=0;return}const a=S.querySelector('.tkn'),b=$('tbl').querySelector('.nx');tkUI();a&&b?tFly(rc_(a),rc_(b),()=>cur==='cafe'?fin():tOpen.b=0):fin()},S.scrollTop>20?430:60)};
 /* ---------- الزينة: شكل فقط ---------- */
-const RNBH=[1,.4,.4],RNBT=[2.6,1,1];
-const TRL={t_gold:{n:'أثر الذهب',c:[3,1.85,.25],h:'#ffc93a'},t_rose:{n:'أثر الورد',c:[2.9,.5,1.5],h:'#ff5fae'},t_mint:{n:'أثر النعناع',c:[.35,2.4,1.0],h:'#4fe08a'},t_rain:{n:'أثر قوس قزح',c:RNBT,h:'linear-gradient(90deg,#ff5a4a,#ffd23a,#4fe08a,#4aa8ff,#c86bff)'}};
-const HTX={x_berry:{n:'قبعة التوت',c:[.95,.10,.42]},x_sea:{n:'قبعة البحر',c:[.10,.78,.82]},x_sun:{n:'قبعة الغروب',c:[1.25,.42,.06]},x_rain:{n:'قبعة قوس قزح',c:RNBH}};
+const TRL={t_gold:{n:'أثر الذهب',c:[3,1.85,.25],h:'#ffc93a'},t_rose:{n:'أثر الورد',c:[2.9,.5,1.5],h:'#ff5fae'},t_mint:{n:'أثر النعناع',c:[.35,2.4,1.0],h:'#4fe08a'},t_snow:{n:'أثر الثلج',c:[1.5,2.4,3.0],h:'#8fe6ff'}};
+const HTX={x_berry:{n:'قبعة التوت',c:[.95,.10,.42]},x_sea:{n:'قبعة البحر',c:[.10,.78,.82]},x_sun:{n:'قبعة الغروب',c:[1.25,.42,.06]},x_mint:{n:'قبعة النعناع',c:[.10,.95,.42]}};
 for(const[k,h]of Object.entries(HTX))HATS[k]={...h,h:'من شباك التذاكر.',ok:()=>SAVE.tkn.own.includes(k)};
 const trOn=()=>SAVE.tkn.tr&&TRL[SAVE.tkn.tr]?TRL[SAVE.tkn.tr].c:null;
-setInterval(()=>{if(SAVE.hat!=='x_rain'&&SAVE.tkn.tr!=='t_rain')return;const t=performance.now()/900;for(let i=0;i<3;i++){const v=.5+.5*Math.sin(t+i*2.094);RNBH[i]=.12+1.05*v*v;RNBT[i]=.3+2.6*v*v}},50);
 /* ---------- ليلة الوحش الذهبي ---------- */
 const goldKit=()=>{lastKit();fed={};for(const k of shuf(IDS,Math.random).slice(0,4))fed[k]=1;run.gk=SAVE.tkn.gk||null};
 const goldSkin=i=>{for(;i<list.length;i++){const d=list[i],c=d.c;d.c=[c[0]*1.75,c[1]*1.55,c[2]*.42]}};
@@ -67,7 +65,7 @@ $('txb').onclick=()=>{wake();const k=tsel_;if(!tCan(k)){sfx('tap');go('duel');re
 /* ---------- نافذة الاختيار: وحوش أو زينة ---------- */
 const DCL=()=>[...Object.keys(HTX),...Object.keys(TRL)];
 const dNam=k=>(HTX[k]||TRL[k]).n,dOn=k=>HTX[k]?hatNow()===k:SAVE.tkn.tr===k;
-const dPic=k=>HTX[k]?k==='x_rain'?'<span class="hx rn"><i></i><img src="ui/h-white.webp" alt=""></span>':`<span class="hx"><img src="ui/${{x_berry:'h-rose',x_sea:'h-ice',x_sun:'h-gold'}[k]}.webp" class="${k}" alt=""></span>`:`<span class="tx" style="--h:${TRL[k].h}"><i></i><img src="ui/g-fork.webp" alt=""></span>`;
+const dPic=k=>HTX[k]?`<span class="hx"><img src="ui/${{x_berry:'h-rose',x_sea:'h-ice',x_sun:'h-gold',x_mint:'h-olive'}[k]}.webp" class="${k}" alt=""></span>`:`<span class="tx" style="--h:${TRL[k].h}"><i></i><img src="ui/g-fork.webp" alt=""></span>`;
 const tpDraw=()=>{const LS=wideNow(),e=$('tps'),k=TP.k,pk=k==='pick',T=SAVE.tkn;if(LS){e.style.setProperty('--s',innerHeight/1010+'px');e.style.top=0}else{e.style.removeProperty('--s');e.style.top=''}const Q=(a,b)=>A_(...(LS?b:a)),x=TP.x,own=!pk&&T.own.includes(x);
  const tl=(id,n,pic,X,Y,W,H,o)=>`<button class="a tl_ tpt ${x===id?'on':''}" data-x="${id}" aria-pressed="${x===id}" aria-label="${n}${o?'، لديك':''}" style="${A_(X,Y,W,H)};--i:0">${pic}<b><span class="fit">${n}</span></b>${o===2?'<img class="ck_" src="ui/q-ck.webp" alt="">':o?'':''}</button>`;
  const G=pk?Object.entries(BPK).map(([id,[n,im]],i)=>tl(id,n,`<img class="fc_" src="ui/${im}.webp" alt="">`,[572,308,44][i],46,244,296,T.bc===id?2:0)).join(''):DCL().map((id,i)=>tl(id,dNam(id),dPic(id),[634,438,242,46][i%4],i>3?270:44,180,196,T.own.includes(id)?dOn(id)?2:1:0)).join('');

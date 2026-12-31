@@ -41,7 +41,8 @@ with sync_playwright() as p:
     # الزينة
     E("go('menu',true);go('tix');SAVE.tok+=5;tixUI();0");t=E("tix()");pg.locator('[data-c=deco]').click(force=True);pg.locator('#txb').click(force=True);time.sleep(.3)
     pg.locator('[data-x=x_sea]').click(force=True);pg.locator('#tpg').click(force=True);time.sleep(.2);ok('hat',E("[hatNow(),tix()]")==['x_sea',t-3],E("[hatNow(),tix()]"));pg.locator('#tpg').click(force=True);time.sleep(.2);ok('hat off',E("hatNow()")!='x_sea' and E("tix()")==t-3)
-    pg.locator('[data-x=t_rain]').click(force=True);pg.locator('#tpg').click(force=True);time.sleep(.2);ok('trail',E("SAVE.tkn.tr")=='t_rain' and E("tix()")==t-6 and E("wCol()===RNBT"))
+    pg.locator('[data-x=t_snow]').click(force=True);pg.locator('#tpg').click(force=True);time.sleep(.2);ok('trail',E("SAVE.tkn.tr")=='t_snow' and E("tix()")==t-6 and E("wCol()===TRL.t_snow.c"))
+    E("SAVE.tkn.own=['x_rain','t_rain'];SAVE.tkn.tr='t_rain';SAVE.hat='x_rain';tMig();0");ok('old colour swapped',E("[SAVE.tkn.own.join(),SAVE.tkn.tr,hatNow()]")==['x_mint,t_snow','t_snow','x_mint']);E("SAVE.hat=null;0")
     ok('back closes',E("tpBack()") and E("$('tp').hidden") and E("cur")=='tix');E("go('gear');0");time.sleep(.3);ok('gear ok',E("document.querySelectorAll('.ht_').length")==9)
     # ليلة الوحش الذهبي
     E("SAVE.tok+=3;go('menu',true);go('tix');BRDY=BRDY||-1;DSRD[0].add(1);DSRD[1].add(1);0");t=E("tix()");g=E("CF.ing.gem||0");pg.locator('[data-c=gold]').click(force=True);pg.locator('#txb').click(force=True);time.sleep(1);ok('gold starts',E("run.kind")=='gold' and E("tix()")==t-2 and E("SAVE.tkn.gn")==1,E("[run.kind,tix()]"));ok('no trials here',E("run.heat")==0)
