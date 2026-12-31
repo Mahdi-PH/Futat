@@ -71,7 +71,7 @@ const drawBeast=(b,dt)=>{if(b.bk&&BRDY===1)return b.bk==='coon'?drawCoon(b,dt):d
  const mv=ez(v,'m',S==='walk'&&b.mv!==0||S==='rush'?1:0,dt),sw=Math.sin(w)*mv,cw=Math.cos(w)*mv,br=Math.sin(t*2.2)*.018,wob=stun?Math.sin(t*8)*.10:0,sq=ez(v,'q',wind&&!b.far?(S==='rush'||S==='hop'||S==='wave'?-.16:-.06)*gw:b.y>.4?.12:b.s==='drop'&&b.y===0&&b.t>.9?-.22:0,dt,14),jx=wind&&!b.far&&gw>.72?Math.sin(t*70)*.05:0,cst_=S==='claw'?(g0?-.35:.42)*(b.cn%2?-1:1):0,G=trs([b.x+jx,b.y,b.z],[0,b.a+ez(v,'y',cst_,dt,g0?26:9),0],[b.sc*(1-sq*.5),b.sc*(1+sq),b.sc*(1-sq*.5)]);
  const L=s=>[arm-sw*.62*s,0,s*(-arm*.18+.0),0,Math.max(0,cw*s)*.16,0];
  const B=pose(RB,G,[[pit+cw*cw*.03,sw*.07,sw*.05+wob,0,-cr-Math.abs(cw)*.05+br*2,0],[head-pit*.4+br,-sw*.06+Math.sin(t*.9)*.09*(1-mv)+wob*2,wob*2],[jaw,0,0],L(-1),L(1),[Math.min(0,-arm*.3)-Math.max(0,cw*-1)*.4-pit*.6,0,0],[Math.min(0,-arm*.3)-Math.max(0,cw)*.4-pit*.6,0,0],[-sw*.6-pit,0,0,0,Math.max(0,cw)*.15,0],[sw*.6-pit,0,0,0,Math.max(0,-cw)*.15,0],[.05-pit*.4,Math.sin(t*2.1)*.22+sw*.15,0],[0,Math.sin(t*2.1-.8)*.32,0],[-.12+Math.sin(t*1.7)*.08,Math.sin(t*2.1-1.6)*.42,0]]);
- const fl=b.flash>0?.45:0;beastBody(b,B,stun,roar||wind,g0&&S==='bite');
+ const fl=b.flash>0?fk_(b,.42):0;beastBody(b,B,stun,roar||wind,g0&&S==='bite');
  let g;
  if(g=on('chili')){put(M.chili,about(B[0],[0,2.3,-.3],g),{});put(M.furn,about(B[0],[0,1.1,.3],g*(1+Math.sin(t*5)*.02)),{k:6});if(!b.far)for(let i=0;i<3;i++){const q=(t*1.1+i*.33)%1,m=B[0],y=2.9+q*1.5,z=-.4+Math.sin(i*9+Math.floor(t*1.1+i*.33))*.7,x=Math.sin(i*5+t)*.25;sprite(m[4]*y+m[8]*z+m[0]*x+m[12],m[5]*y+m[9]*z+m[1]*x+m[13],m[6]*y+m[10]*z+m[2]*x+m[14],.34*(1-q)*b.sc,[2.4,.7,.1],.55)}}
  if(g=on('nut'))put(M.nut,about(B[0],[0,1.6,-.5],g),{k:16,g:fl});

@@ -25,7 +25,7 @@ const drawMoves=()=>{for(const q of zones){
 const DEC=[];const crack=(x,z,r,t=5)=>{if(DEC.length>=(LITE?5:9))DEC.shift();DEC.push({x,z,r,t,T:t,a:rnd(0,TAU),s:rnd(.05,.95)})};
 const dust=(x,z,r,c=[.62,.50,.40],n=LITE?7:12)=>fx.push({k:'dust',x,z,r,c,n,t:.6,T:.6});
 /* وقع ثقيل: شق وغبار ووميض على الأرض */
-const slam_=(x,z,r,c)=>{crack(x,z,r);dust(x,z,r*.9,c);fx.push({k:'lum',x,z,r:r*2.2,c:[1.6,1.0,.4],t:.22,T:.22});vWave(x,z,r*1.5,[1.7,1.15,.55],.42,.75);vSpark(x,.3,z,Math.min(12,4+r*2.4),[2.2,1.3,.45],5+r*2,{up:.9})};
+const slam_=(x,z,r,c)=>{jSlam(x,z,r);crack(x,z,r);dust(x,z,r*.9,c);fx.push({k:'lum',x,z,r:r*2.2,c:[1.6,1.0,.4],t:.22,T:.22});vWave(x,z,r*1.5,[1.7,1.15,.55],.42,.75);vSpark(x,.3,z,Math.min(12,4+r*2.4),[2.2,1.3,.45],5+r*2,{up:.9})};
 let slo=0;/* بطء سينمائي بالثواني */
 const cine=(o,T,k,title,sub)=>{if(calm.matches&&!title)return;CIN={t:T,T,k,o};if(title){const e=$('cin');$('cint').textContent=title;$('cins').textContent=sub||'';e.classList.remove('on');void e.offsetWidth;e.classList.add('on');$('hud').classList.add('cn');clearTimeout(cine.t);cine.t=setTimeout(()=>{$('hud').classList.remove('cn');e.classList.remove('on')},T*1000)}};
 const WCOL={fork:[.35,.75,2.6],spoon:[2.6,1.5,.2],sticks:[2.8,.45,.15],pan:[.9,.6,2.4],pin:[2.6,1.2,.25]};
@@ -40,5 +40,5 @@ const drawFeel=dt=>{vTick(dt);vStep(dt);vLive();for(let i=DEC.length;i--;){const
  for(const q of zones){if(q.k==='arc')glow(q.x,q.z,q.r*3,[2.0,1.7,.6],.7);if(q.k==='fireZ'||q.hot)glow(q.x,q.z,q.r*2.4,[2.2,.6,.06],.55+.12*Math.sin(time*11+q.x))}
  if(P.beam>0)for(let i=0;i<5;i++)glow(P.x+Math.sin(P.a)*(1.5+i*2.2),P.z+Math.cos(P.a)*(1.5+i*2.2),2.4,[2.3,1.3,.25],.5);
  /* أثر المراوغة: ظلال زرقاء خلفك */
- if((P.tr=(P.tr||0)-dt)>0){(P.gh??=[]).push([P.x,P.z]);if(P.gh.length>9)P.gh.shift();P.gh.forEach(([x,z],i)=>{const k=(i+1)/P.gh.length*Math.min(1,P.tr*4);sprite(x,1.25,z,.62*k,[.45,1.5,3.0],.55*k,19);sprite(x,.65,z,.60*k,[.25,.95,2.8],.50*k,19)});glow(P.x,P.z,2.2,[.4,.9,1.9],.5)}else P.gh=null;
+ if((P.tr=(P.tr||0)-dt)>0&&tier>4){(P.gh??=[]).push([P.x,P.z]);if(P.gh.length>9)P.gh.shift();P.gh.forEach(([x,z],i)=>{const k=(i+1)/P.gh.length*Math.min(1,P.tr*4);sprite(x,1.25,z,.62*k,[.45,1.5,3.0],.55*k,19);sprite(x,.65,z,.60*k,[.25,.95,2.8],.50*k,19)});glow(P.x,P.z,2.2,[.4,.9,1.9],.5)}else P.gh=null;
  if(B&&solid()){if(B.ph>1)glow(B.x,B.z,4.4*B.sc,B.ph>2?[1.9,.42,.05]:[1.1,.15,.75],.40+.10*Math.sin(time*5));if(!B.go&&B.s==='fire'){const g=1-B.t/B.tt,mx=B.x+Math.sin(B.a)*1.7*B.sc,mz=B.z+Math.cos(B.a)*1.7*B.sc;for(let i=0;i<(LITE?5:10);i++){const u=(time*2.2+i*.31)%1,a=i*2.4,r=(1-u)*2.3;sprite(mx+Math.sin(a)*r,1.7*B.sc+Math.cos(a*1.3)*r*.6,mz+Math.cos(a)*r,.24*u+.05,[2.6,.9,.12],u)}sprite(mx,1.75*B.sc,mz,.5+g*.9,[2.6,.8,.08],.75);glow(mx,mz,3+g*2,[2.4,.7,.08],g*.8)}}};
