@@ -10,7 +10,7 @@ jobs:
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env: { OLD: '9', WANT: '10' }
+    env: { OLD: '10', WANT: '11' }
     steps:
       - uses: actions/checkout@v4
       - name: Phone
