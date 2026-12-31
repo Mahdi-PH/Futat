@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { v: ['21'] }
+      matrix: { v: ['22','221'] }
     steps:
       - uses: actions/checkout@v4
       - name: Phone
