@@ -80,8 +80,8 @@ const bruteLoad=()=>BLOAD??=(async()=>{try{const L=await unpackMeshes('brutes.js
 /* البيانات */
 const BKN={coon:{n:'الراكون اللص',s:'الراكون',in:'سرق كل ما أطعمته للوحش!',t:'خفيف اليد. لا تدع عينك تفارق تعويذاتك.',up:['ما زال جائعًا','الآن يسرق بجد'],win:'تلاشى الراكون',c:[.45,.45,.85],pet:'خطّاف',tm:'الذي سرقك صار يسرق لك'},
  crab:{n:'السلطعون الغاضب',s:'السلطعون',in:'جاء من قدر يغلي',t:'درعه صلب، وبطنه لا. اجعله يصطدم بالحافة.',up:['سخن درعه','احمرّ من الغضب!'],win:'تلاشى السلطعون',c:[.15,.62,.72],pet:'كمّاش',tm:'كماشته الكبيرة صارت معك'}};
-const bkOf=st=>run.kind==='last'||run.kind==='duel'?null:st===1?'coon':st===3?'crab':null;
-const bName=b=>b&&b.bk?BKN[b.bk].n:'الوحش الجائع';
+const bkOf=st=>run.kind==='last'||run.kind==='duel'?null:run.kind==='gold'?run.gk||null:run.bc?run.bc==='big'?null:run.bc:st===1?'coon':st===3?'crab':null;
+const bName=b=>b&&b===B&&run.kind==='gold'?'الوحش الذهبي':b&&b.bk?BKN[b.bk].n:'الوحش الجائع';
 
 /* ---------- الرسم ---------- */
 /* الأطعمة منحوتة على جسد الوحش الأول، فتُلبَس لكل وحش بمقاس جذعه */

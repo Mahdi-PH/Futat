@@ -43,7 +43,7 @@ const today=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*10
 const shuf=(a,r=run.rng)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let run={kind:'normal',rng:Math.random,load:null,diff:null};
 const dayRun=()=>{const r=rngOf(today());return{kind:'daily',rng:r,mod:dayMod(),end:2,load:shuf(Object.keys(SPELLS),r).slice(0,3),diff:'mid'}};
-const dayDone=win=>{const t=today(),d=SAVE.day&&SAVE.day.d===t?SAVE.day:{d:t,best:0,n:0};if(win&&!d.best){SAVE.tok++;(run.sps??=[]).push('وليمة اليوم');const y=new Date;y.setDate(y.getDate()-1);const yd=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();SAVE.streak=SAVE.last===yd?SAVE.streak+1:1;SAVE.last=t}d.n++;if(win)d.best=d.best?Math.min(d.best,stat.t):stat.t;SAVE.day=d};
+const dayDone=win=>{const t=today(),d=SAVE.day&&SAVE.day.d===t?SAVE.day:{d:t,best:0,n:0};if(win&&!d.best){(run.sps??=[]).push(tHalf()+'وليمة اليوم');const y=new Date;y.setDate(y.getDate()-1);const yd=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();SAVE.streak=SAVE.last===yd?SAVE.streak+1:1;SAVE.last=t}d.n++;if(win)d.best=d.best?Math.min(d.best,stat.t):stat.t;SAVE.day=d};
 
 /* ---------- رمز الوحش ---------- */
 const LET={chili:'C',mint:'M',nut:'N',coffee:'K',lemon:'L',raisin:'R',honey:'H'},CH='ABDEFGHJKLMNPQRSTUVWXYZ';

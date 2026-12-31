@@ -32,7 +32,7 @@ with sync_playwright() as p:
     E("for(const q of dqNow().q)bump(q[0],99);menuUI();0");ok('daily badge',E("$('dqd').textContent")=='3');i0=E("SAVE.tok||0")
     pg.click('[data-go=duel]');time.sleep(.5)
     for k in range(3):pg.locator('.tk1').first.click(force=True);time.sleep(.2)
-    ok('daily all',E("SAVE.tok")==i0+1 and E("dqReady().length")==0 and E("document.querySelectorAll('.tk1').length")==0)
+    ok("daily all",E("SAVE.tok+SAVE.hf/2")==i0+.5 and E("dqReady().length")==0 and E("document.querySelectorAll('.tk1').length")==0)
     ok('daily leftover',E("(()=>{SAVE.dq={d:3,p:{},got:['kills','pd'],cl:['kills']};const t=SAVE.xp.t;dqNow();return SAVE.xp.t-t})()")==40)
     # من شاشة النهاية إلى المهام
     E("start({});filmOff();enter('fight');filmOff();SAVE.cnt.pd=20;stat.t=60;finish(false);0");time.sleep(2);ok('end note',E("$('note').querySelector('.v').dataset.q")=='quest',E("$('note').textContent.slice(0,80)"));pg.click('#note');time.sleep(.5);ok('to quests',E("cur")=='quest' and E("mode")=='menu' and not E("$('qzc').hidden"))

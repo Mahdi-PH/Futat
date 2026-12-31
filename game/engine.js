@@ -223,11 +223,12 @@ void main(){vec3 n=nz(N,vec3(0,1,0)),v=normalize(E-w);float f=1.-abs(dot(n,v));O
 #else
 void main(){O=vec4(0);
 #ifdef DS
- /* يذوب من أطرافه: فحم، ثم جمر، ثم لا شيء */float q=fb(w*vec3(2.6,2.1,2.6)+7.)*.75+vn(w*11.)*.25,z=dc.a*1.12-.08;if(q<z)discard;
+ /* يذوب من أطرافه: فحم، ثم جمر، ثم لا شيء */float q=fb(w*vec3(2.6,2.1,2.6)+7.)*.75+vn(w*11.)*.25,da=dc.a>1.5?dc.a-2.:dc.a,z=da*1.12-.08;if(q<z)discard;
 #endif
  shade();
 #ifdef DS
- float j=smoothstep(z+.24,z+.05,q)*smoothstep(.0,.12,dc.a);O.rgb=mix(O.rgb,O.rgb*.10,j);O.rgb+=dc.rgb*(smoothstep(z+.085,z+.015,q)*1.5+smoothstep(z+.03,z,q)*2.2)*smoothstep(.0,.08,dc.a);
+ /* فوق 2: كساء ذهبي لليلة الوحش الذهبي */if(dc.a>1.5){float l=dot(O.rgb,vec3(.42,.42,.16));vec3 gd=mix(vec3(.20,.065,.003),vec3(1.75,.98,.09),smoothstep(.0,.46,l))+vec3(1.3,1.0,.5)*smoothstep(.42,1.1,l);O.rgb=mix(O.rgb,gd,.88);}
+ float j=smoothstep(z+.24,z+.05,q)*smoothstep(.0,.12,da);O.rgb=mix(O.rgb,O.rgb*.10,j);O.rgb+=dc.rgb*(smoothstep(z+.085,z+.015,q)*1.5+smoothstep(z+.03,z,q)*2.2)*smoothstep(.0,.08,da);
 #endif
  O=vec4(okf(O.r),okf(O.g),okf(O.b),okf(O.a));}
 #endif
@@ -263,7 +264,7 @@ const WHT=[1,1,1];
 const list=[],flat=[],spr=[];
 /* MODV: وضع رسم خاص للشخصية كلها {f:1000 ذوبان أو 2000 طيف، dc:[لون،مقدار]}، وMODM مصفوفة انضغاط */
 let MODV=null,MODM=null,DMV=0,INKN=false;const LPA=[[0,0,0,0],[0,0,0]],LPB=[[0,0,0,0],[0,0,0]];
-const put=(m,B,o={})=>{B=Array.isArray(B)?B:[B];if(MODM)B=B.map(b=>mul(MODM,b));const d={m,B,s:o.s||ONE,c:o.c||WHT,a:o.a??1,k:o.k||0,g:o.g||0,sh:o.sh??1,gl:o.gl};if(MODV){d.k+=MODV.f;d.dc=MODV.dc;if(MODV.f>1999){flat.push(d);return}if(MODV.dc[3]>.35)d.sh=0}list.push(d)};
+const put=(m,B,o={})=>{B=Array.isArray(B)?B:[B];if(MODM)B=B.map(b=>mul(MODM,b));const d={m,B,s:o.s||ONE,c:o.c||WHT,a:o.a??1,k:o.k||0,g:o.g||0,sh:o.sh??1,gl:o.gl};if(MODV){d.k+=MODV.f;d.dc=MODV.dc;if(MODV.f>1999){flat.push(d);return}if(MODV.dc[3]%2>.35)d.sh=0}list.push(d)};
 const at=(m,P,p,r,s,c,k=0,o={})=>put(ME[m]||m,mul(P,trs(p,r,s)),{s,c,k,...o});
 const mark=(m,x,z,ry,s,c,a,g=0,k=m==='box'?13:m==='sector'?26:14)=>flat.push({m:ME[m],B:[trs([x,.05+flat.length*.003,z],[0,ry,0],s)],s,c,a,k,g});
 /* حد للجسيمات كي لا يختنق الهاتف */

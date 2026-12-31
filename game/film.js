@@ -34,7 +34,7 @@ const seenF=k=>{const s=SAVE.flm??={};s[k]=(s[k]||0)+1;return s[k]};
 /* ---------- دخولية الوحوش الثلاثة ---------- */
 const PIN=['شمّ رائحة طبخك من بعيد','عاد أكبر وأشرس','رفع صوته هذه المرة','رائحة الاحتراق منه','آخر لقمة بينكما'];
 const filmBeast=b=>{if(calm.matches||run.kind==='last'&&0)return false;const n=seenF(b.bk||'big'),full=n<3,sc=b.sc,k=b.bk,z0=-4.4,X_=P.x,Z_=P.z;P.x=0;P.z=3;P.a=Math.PI;
- const nm=run.kind==='last'?'العشاء الأخير':run.kind==='duel'?'وحش صديقك':bName(b),sb=run.kind==='last'?'جاء إلى المائدة':run.kind==='duel'?'لا يعرف الصداقة':k?BKN[k].in:PIN[Math.min(stage,4)],kk=run.kind==='normal'||run.kind==='daily'?ENV[Math.min(stage,LASTS)].n:'';
+ const nm=run.kind==='last'?'العشاء الأخير':run.kind==='duel'?'وحش صديقك':run.kind==='gold'?'الوحش الذهبي':bName(b),sb=run.kind==='last'?'جاء إلى المائدة':run.kind==='duel'?'لا يعرف الصداقة':run.kind==='gold'?'لا يخرج إلا لمن معه تذكرة':k?BKN[k].in:PIN[Math.min(stage,4)],kk=run.kind==='normal'||run.kind==='daily'?ENV[Math.min(stage,LASTS)].n:'';
  const face=k==='coon'?[0,2.28,.7]:k==='crab'?[0,1.62,.7]:[0,1.95,1.3],fc=()=>[b.x+face[0],face[1]*sc,b.z+face[2]*sc],set=o=>Object.assign(b,o);
  const end=()=>{set({s:'walk',t:1.1,go:false,x:0,y:0,z:z0,a:0,roar:.25,ps:null,ld:1,mv:0,tt:1});P.a=Math.PI;bits=bits.filter(q=>q.l<.5)},off=()=>{set({s:'drop',t:1.5,go:false,x:0,y:14,z:-7,a:0,roar:0,ps:null,tt:1,ld:0});P.x=X_;P.z=Z_};
  const back=(T,ev,on)=>({T,sh:.04,foc:9,dim:.75,at:()=>[0,-1],ev,on,cam:u=>{const e=io_(u),d=frD(3.4,3.2,.80);return[[.85+e*.35,.85+e*.15,P.z+d*(1-.10*e)],[0,1.7+e*.8,z0+2],.80]}});
