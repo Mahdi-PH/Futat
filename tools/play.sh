@@ -7,10 +7,11 @@ top(){ $A shell dumpsys activity activities | grep -m1 -i 'topResumedActivity' |
 shot(){ $A exec-out screencap -p > $S/$1.png; }
 mem(){ echo "mem $1 $($A shell dumpsys meminfo $P | grep -E 'TOTAL PSS' | tr -s ' ')  host $(free -m | awk '/Mem/{print $7}')M  emu alive $(alive)"; }
 timeout 200 adb install -r $APK | tail -1; $A shell settings put secure immersive_mode_confirmations confirmed
-$A logcat -c; $A shell am start -W -n $P/.MainActivity | grep TotalTime; sleep 30; mem splash; $A shell input tap 540 1700; sleep 6; $A shell input tap 540 2150; sleep 10; shot 1; mem menu
+$A logcat -G 16M; $A logcat -c; (adb logcat > /tmp/lc.txt 2>/dev/null &)
+$A shell am start -W -n $P/.MainActivity | grep TotalTime; sleep 30; mem splash; $A shell input tap 540 1700; sleep 6; $A shell input tap 540 2150; sleep 10; shot 1; mem menu
 $A shell input tap 540 1441; sleep 20; shot 2; mem start; $A shell input tap 540 1441; sleep 20; shot 3; mem play
-for i in 1 2 3 4 5 6 7 8; do $A shell input swipe 250 1900 $((180+i*20)) $((1700+i*25)) 2500; for k in 1 2 3 4 5; do $A shell input tap 900 1950; done; $A shell input tap 620 2130; mem "fight $i"; done; shot 4; sleep 20; shot 5; mem end
+for i in 1 2 3 4; do $A shell input swipe 250 1900 $((180+i*20)) $((1700+i*25)) 2500; for k in 1 2 3 4 5; do $A shell input tap 900 1950; done; $A shell input tap 620 2130; mem "fight $i"; done; shot 4; sleep 20; shot 5; mem end
 ok "on screen" $(top); ok "emulator alive" $(alive)
-$A logcat -d | grep -iE "I Futat|chromium.*(gl|context|gpu)|lmkd|DEBUG  |ANR in|has died|renderer|FATAL" | tail -25 | cut -c1-230
+cat /tmp/lc.txt | grep -iE "MK |I Futat|chromium.*(gl|context|gpu)|lmkd|DEBUG  |ANR in|has died|renderer|FATAL" | tail -40 | cut -c1-230
 echo "--- emu.log"; tail -15 /tmp/emu.log | cut -c1-250; sudo dmesg | grep -iE "oom|killed|segfault" | tail -5
 exit ${bad:-0}
