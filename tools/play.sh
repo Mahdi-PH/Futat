@@ -13,5 +13,5 @@ $A shell input tap 540 1441; sleep 20; shot 2; mem start; $A shell input tap 540
 for i in 1 2 3 4 5 6; do $A shell input swipe 250 1900 $((180+i*20)) $((1700+i*25)) 2500; for k in 1 2 3 4 5; do $A shell input tap 900 1950; done; $A shell input tap 620 2130; mem "fight $i"; done; shot 4; sleep 20; shot 5; mem end
 ok "no freeze dialog" $([ "$($A shell dumpsys window windows | grep -c "Application Not Responding")" = 0 ] && echo 1); ok "on screen" $(top); ok "emulator alive" $(alive)
 cat /tmp/lc.txt | grep -iE "MK |I Futat|chromium.*(gl|context|gpu)|lmkd|DEBUG  |ANR in|Reason:|Skipped [0-9]{3}|has died|renderer|FATAL" | tail -40 | cut -c1-230
-echo "--- emu.log"; tail -15 /tmp/emu.log | cut -c1-250; sudo dmesg | grep -iE "oom|killed|segfault" | tail -5
+grep -E "ANR in|Reason:|Input dispatching" /tmp/lc.txt | head -4 | cut -c1-300 | sed "s/^/ANRLOG /"; echo "--- emu.log"; tail -15 /tmp/emu.log | cut -c1-250; sudo dmesg | grep -iE "oom|killed|segfault" | tail -5
 exit ${bad:-0}
