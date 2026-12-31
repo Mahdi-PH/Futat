@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { v: ['15','16','151','161'] }
+      matrix: { v: ['15','16','151','161','152','162','153','163'] }
     steps:
       - uses: actions/checkout@v4
       - name: Phone
@@ -25,7 +25,7 @@ jobs:
           (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >/tmp/emu.log 2>&1 &)
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emu.log; exit 1; }
           sleep 15; adb shell svc wifi disable; adb shell svc data disable
-          git fetch -q --depth 1 origin phone-apk && git show FETCH_HEAD:v${{ matrix.v }}.apk > /tmp/a.apk
+          git fetch -q --depth 1 origin phone-apk && git show FETCH_HEAD:v$(echo ${{ matrix.v }} | cut -c1-2).apk > /tmp/a.apk
           tools/play.sh /tmp/a.apk /tmp/shots
       - name: Shots
         if: always()
