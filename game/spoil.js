@@ -17,7 +17,7 @@ SAVE.gs={seen:[],dish:0,fresh:0,queen:0,...SAVE.gs};
 let GRDY=0,GLOAD=null;/* 0 لم تجهز، 1 جاهزة، -1 تعذّرت */
 const germLoad=()=>GLOAD??=(async()=>{try{const L=await unpackMeshes('germs.json');if(!L)throw 0;for(const[,f]of GJ){await calmT();READY=L;f();READY=null;await nap()}GRDY=1;await fxTex();for(const k of[30,31,32])mainV(k).begin()}catch(e){READY=null;GRDY=-1;GLOAD=null;console.warn('germs',e)}})();
 /* ---------- أدوات ---------- */
-const DISH_R=1.95,gdish=()=>goal&&goal.k==='dish'?goal:null;
+const DISH_R=2.6,/* أقرب ما يقف إليه من يقصد الطبق */gdish=()=>goal&&goal.k==='dish'?goal:null;
 /* رفق الطبق: 1 على الهادئة، نصفه على المتوسطة، ولا شيء على العالية */
 const dEase=()=>D()===DIFF.hard?0:D()===DIFF.mid?.5:1;
 /* من يقصد الطبق الآن؟ يحمل علامة حمراء */
@@ -31,7 +31,7 @@ const fuzz=(x,z,r=1.15)=>{if(zones.filter(q=>q.k==='fuzz').length<8)gzone('fuzz'
 /* ---------- الذكاء ---------- */
 const germAI=(e,ed,v,d)=>{const p=P,k=gkOf(e),G=gdish(),F=FT[e.t],tm=D().tm,C0={x:0,z:0},dd=Math.hypot(e.x,e.z),aim_=q=>{e.a=turn(e.a,ang(e,q),ed*7)};
  if(e.wk>0){e.wk-=ed;return}
- if(k==='mold'){const T=G||p,dt_=G?dd:d;aim_(T);if(e.s==='walk'){if(dt_>(G?2.7:1.5))go2(e,T,v);if(e.c<=0)windUp(e,F.w)}
+ if(k==='mold'){const T=G||p,dt_=G?dd:d;aim_(T);if(e.s==='walk'){if(dt_>(G?3.05:1.6))go2(e,T,v);if(e.c<=0)windUp(e,F.w)}
   else{mark('disc',e.x,e.z,0,[1.9,1,1.9],[.35,.8,.03],.55,1-e.c/e.w);if(e.c<=0){e.hitA=.25;e.s='walk';e.c=rnd(3.0,3.9)-stage*.15;sfx('slam',{x:e.x,v:.6,r:1.3});dust(e.x,e.z,1.6,[.45,.62,.12]);if(d<1.95)hurt(9);const a=ang(e,T);fuzz(e.x+Math.sin(a)*1.2,e.z+Math.cos(a)*1.2)}}}
  else if(k==='bact'){e.tg??=Math.random()<.55;const T=G&&e.tg?C0:p,dt_=T===p?d:dd,n=foes.filter(o=>o.t===21).length;
   if(e.s==='walk'){aim_(T);if(dt_>(T===p?3.4:DISH_R+.25))go2(e,T,v);if((e.dv??=rnd(6,8.5)*tm**.5)>0)e.dv-=v;else if(n<7&&(e.gen||0)<2){e.s='split';e.c=e.w=1.15*tm**.5;sfx('swell',{x:e.x,r:1.4});return}if(e.c<=0&&dt_<(T===p?4.6:DISH_R+.5))windUp(e,F.w)}
@@ -68,7 +68,7 @@ const stepGerm=(dt,ed)=>{const p=P,G=gdish();if(p.para&&!(p.para.hp>0&&foes.incl
   if(q.k==='slime'){if(dist(q,p)<q.r){p.gas=.3;if((q.tk=(q.tk||.25)-dt)<=0){q.tk=1;hurt(7)}}}
   if(q.k==='dough'&&dist(q,p)<q.r)p.gas=Math.max(p.gas||0,.1);
   if(q.k==='yog'){for(const e of foes)if(dist(q,e)<q.r+.3){e.slow=Math.max(e.slow,.3);if(!e.mb)e.hp-=7*dt}if(G&&Math.hypot(q.x,q.z)<q.r+2.2)G.hp=Math.min(G.max,G.hp+1.5*dt)}}
- if(G){const r=Math.hypot(p.x,p.z);if(r<DISH_R-.1){const k=(DISH_R-.1)/(r||.01);p.x=r?p.x*k:0;p.z=r?p.z*k:DISH_R}}stepGood(dt)};
+ stepGood(dt)};
 /* ---------- البكتيريا النافعة ---------- */
 let GB=null;
 const goodIn=(life=16)=>{if(GRDY!==1)return;const a=rnd(0,TAU);GB={x:Math.sin(a)*4.5,z:Math.cos(a)*4.5,a:0,life,cd:1,fl:2.2,hop:0,s:'walk',born:.5,hitA:0};toast('وصلت البكتيريا النافعة!',1.5);sfx('call',{v:.7,r:1.5});sfx('heal',{x:GB.x})};

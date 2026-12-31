@@ -143,7 +143,7 @@ const bkTake=(m,d,front,spell)=>{const b=B;if(b.bk==='crab'){if(b.s==='flip')ret
 const bkMove=(b,dt,d,sp,to,sc)=>{const g=(vx,vz,v,k)=>{b.mv=1;b.x+=vx*v*dt;b.z+=vz*v*dt;const o=b.walk/Math.PI|0;b.walk+=dt*k*sp;if((b.walk/Math.PI|0)!==o)sfx('pad4',{x:b.x,r:b.bk==='coon'?1.5:1.7,v:.6})};
  if(b.bk==='coon'){if(b.stl){/* يهرب بما سرقه، وذيله نحوك */
    const away=to+Math.PI,R=Math.hypot(b.x,b.z),rim=clamp((R-5.2*AZ)/(2.4*AZ),0,1),tan=Math.atan2(b.x,b.z)+(b.sd_??=Math.random()<.5?1:-1)*1.75,a=away+turn(0,tan-away,9)*rim,v=d>8.5?0:(b.slow>0?2.6:4.35)*sp;b.a=turn(b.a,v?a:to,dt*(v?5.5:4));if(v)g(Math.sin(b.a),Math.cos(b.a),v,3.4);return}
-  b.a=turn(b.a,to,dt*3.4);if(d>2.5*sc)g(Math.sin(b.a),Math.cos(b.a),(d>6?4.4:3.0)*sp,d>6?3.6:2.8);return}
+  b.a=turn(b.a,to,dt*3.4);if(d>2.5*sc&&gapTo(P,b,HR)>.2)g(Math.sin(b.a),Math.cos(b.a),(d>6?4.4:3.0)*sp,d>6?3.6:2.8);return}
  b.a=turn(b.a,to,dt*2.6);b.sw_=(b.sw_||0)-dt;if(b.sw_<=0){b.sw_=rnd(1.4,2.6);b.sd_=Math.random()<.5?1:-1}const k=d>5?.95:d>2.9*sc?1.25:1.57,a=to+k*b.sd_;if(Math.hypot(b.x+Math.sin(a),b.z+Math.cos(a))>7.6*AZ)b.sd_*=-1;g(Math.sin(a),Math.cos(a),2.75*sp,5.2)};
 const bkEnd=(b,st,tm)=>{b.s='walk';b.go=false;b.miss=0;const chain=Math.random()<(b.ph>2?.46:b.ph>1?.32:.12)+D().ch;b.t=rgChain(b,chain?.42:(1.2-st*.08)*(.5+tm*.5)*(mix('coffee','lemon')?.72:1)*[1,.88,.66][b.ph-1])};
 const bkStun=(b,t,m)=>{b.s='stun';b.go=false;b.t=t;b.rb=0;shake=.5;slam_(b.x,b.z,2.6*b.sc);toast(m||'داخ!',.9);sfx('stomp',{x:b.x});sfx('dizzy',{x:b.x,w:.15});vx(b,'hurt',{w:.1});buzz(50)};

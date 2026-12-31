@@ -2,27 +2,26 @@
    SAVE.ob: all كل شيء مفتوح، on ما انفتح، n جولات انتهت، r/k كم فُتح بعد آخر جولة، les دروس تمت */
 const obNew=()=>({all:0,on:[],n:0,r:-1,k:0,les:[]}),obInit=s=>window.noQ||s.st?.runs||s.cafe?.done?.length?{all:1,on:[],n:0,r:-1,k:0,les:[]}:obNew();
 SAVE.ob??=obInit(SAVE);
-/* ev: حدث يفتح النظام فورًا، k: وإلا فبعد هذا العدد من الجولات */
+/* ev: حدث يفتح النظام فورًا، l: وإلا فعند هذا المستوى من مستويات الطاهي */
 const OBS={
- cafe:{n:'المائدة الكبرى',im:'k-0',k:1,t:'جمعت ما يكفي لضيفك الأول. أطعمه، فيجلس معك ويعطيك هدية دائمة.',b:'أرني المائدة'},
- pets:{n:'رفاقي',im:'p-hero',k:6,ev:()=>SAVE.pets.length>0,h:'أو حين تهزم وحش العالم الأخير',t:()=>SAVE.pets.length?'الوحش الذي هزمته صار رفيقك. اختره ليقاتل بجانبك.':'اهزم وحش العالم الأخير، فيصغر ويتبعك ويقاتل بجانبك.',b:'أرني رفيقي'},
- fire:{n:'نار المطبخ',im:'fl-2',k:3,ev:()=>FI.last!==null,h:'أو حين تهزم أول وحش',t:'وحش واحد كل يوم يرفع النار، فيقوى سلاحك وتزيد صحتك.',b:'أرني النار'},
- duel:{n:'التحديات',im:'spoon',k:4,ev:()=>spoons()>0,h:'أو حين تربح ملعقة ذهبية',t:'هنا تربح الملاعق الذهبية. كل ملعقة كرسي جديد على مائدتك.',b:'أرني التحديات'},
- spells:{n:'التعويذات',im:'s-ice',k:2,t:'بدّل تعويذاتك الثلاث قبل أي جولة. جرّب خلط اثنتين معًا.',b:'أرني التعويذات'},
- quest:{n:'المهام',im:'q-0',k:3,ev:()=>SAVE.un.length>0,h:'أو حين تنجز أول مهمة',t:'أهداف تتحقق وأنت تلعب، وجوائزها أسلحة وصحة وقبعات.',b:'أرني المهام'},
- gear:{n:'الأسلحة',im:'g-spoon',k:5,ev:()=>Object.keys(WPN).some(w=>w!=='fork'&&owned(w)),h:'أو حين تربح سلاحًا',t:'لكل سلاح إيقاع مختلف. بدّله هنا، ومعه قبعتك.',b:'أرني الأسلحة'},
- book:{n:'الوصفات',im:'x-pepper',k:4,ev:()=>SAVE.book.length+SAVE.mixes.length>0,h:'أو حين تكتشف أول خلطة',t:'كل خلطة تكتشفها تُدوَّن هنا، لتعيدها متى شئت.',b:'أرني الوصفات'},
- codex:{n:'الموسوعة',im:'qi-3',k:5,t:'اعرف خصومك: كيف يضربون، وأين نقطة ضعفهم.',b:'أرني الموسوعة'}};
+ cafe:{n:'المائدة الكبرى',im:'k-0',l:2,t:'جمعت ما يكفي لضيفك الأول. أطعمه، فيجلس معك ويعطيك هدية دائمة.',b:'أرني المائدة'},
+ pets:{n:'رفاقي',im:'p-hero',l:6,ev:()=>SAVE.pets.length>0,h:'أو حين تهزم وحش العالم الأخير',t:()=>SAVE.pets.length?'الوحش الذي هزمته صار رفيقك. اختره ليقاتل بجانبك.':'اهزم وحش العالم الأخير، فيصغر ويتبعك ويقاتل بجانبك.',b:'أرني رفيقي'},
+ fire:{n:'نار المطبخ',im:'fl-2',l:3,ev:()=>FI.last!==null,h:'أو حين تهزم أول وحش',t:'وحش واحد كل يوم يرفع النار، فيقوى سلاحك وتزيد صحتك.',b:'أرني النار'},
+ duel:{n:'التحديات',im:'spoon',l:4,ev:()=>spoons()>0,h:'أو حين تربح ملعقة ذهبية',t:'هنا تربح الملاعق الذهبية. كل ملعقة كرسي جديد على مائدتك.',b:'أرني التحديات'},
+ spells:{n:'التعويذات',im:'s-ice',l:2,t:'بدّل تعويذاتك الثلاث قبل أي جولة. جرّب خلط اثنتين معًا.',b:'أرني التعويذات'},
+ quest:{n:'المهام',im:'q-0',l:3,ev:()=>SAVE.un.length>0,h:'أو حين تنجز أول مهمة',t:'أهداف تتحقق وأنت تلعب، وجوائزها أسلحة وصحة وقبعات.',b:'أرني المهام'},
+ gear:{n:'الأسلحة',im:'g-spoon',l:5,ev:()=>Object.keys(WPN).some(w=>w!=='fork'&&owned(w)),h:'أو حين تربح سلاحًا',t:'لكل سلاح إيقاع مختلف. بدّله هنا، ومعه قبعتك.',b:'أرني الأسلحة'},
+ book:{n:'الوصفات',im:'x-pepper',l:4,ev:()=>SAVE.book.length+SAVE.mixes.length>0,h:'أو حين تكتشف أول خلطة',t:'كل خلطة تكتشفها تُدوَّن هنا، لتعيدها متى شئت.',b:'أرني الوصفات'},
+ codex:{n:'الموسوعة',im:'qi-3',l:5,t:'اعرف خصومك: كيف يضربون، وأين نقطة ضعفهم.',b:'أرني الموسوعة'}};
 const obOn=n=>SAVE.ob.all||!OBS[n]||SAVE.ob.on.includes(n);
-const obNext=()=>{const o=SAVE.ob;if(o.all||!o.n)return null;if(o.r===o.n&&o.k>=(o.n<3?1:2))return null;const L=Object.keys(OBS).filter(k=>!o.on.includes(k)),q=k=>OBS[k].ev&&OBS[k].ev();return L.includes('cafe')?'cafe':L.find(q)||L.filter(k=>o.n>=OBS[k].k).sort((a,b)=>OBS[a].k-OBS[b].k)[0]||null};
+const obNext=()=>{const o=SAVE.ob;if(o.all||!o.n)return null;if(o.r===o.n&&o.k>=(o.n<2?1:3))return null;const L=Object.keys(OBS).filter(k=>!o.on.includes(k)),q=k=>OBS[k].ev&&OBS[k].ev();return L.includes('cafe')?'cafe':L.find(q)||L.filter(k=>XL()>=OBS[k].l).sort((a,b)=>OBS[a].l-OBS[b].l)[0]||null};
 const obOpen=k=>{const o=SAVE.ob;if(o.r!==o.n){o.r=o.n;o.k=0}o.k++;o.on.push(k);/* أول زيارة للمائدة تنتهي بضيف جالس، لا بصحن ناقص */if(k==='cafe'&&!CF.done.length){const N=needOf(0);for(const i in N)CF.ing[i]=Math.max(CF.ing[i]||0,N[i])}if(k==='fire'&&FI.last!==null)FI.chk=Math.max(FI.chk,dayN()-1);if(Object.keys(OBS).every(k=>o.on.includes(k)))o.all=1;save()};
 const obAll=()=>{SAVE.ob={...SAVE.ob,all:1};lesEnd();save()};
-const runW=n=>n<2?'بعد جولة واحدة':n===2?'بعد جولتين':`بعد ${n} جولات`;
 /* لمسة على نظام مقفل: متى ينفتح؟ */
-const obNo=n=>{const s=OBS[n],l=s.k-SAVE.ob.n;sfx('no');bub(`<b>${s.n}</b>${l>0?'تنفتح لك '+runW(l)+(s.h?'، '+s.h:'')+'.':'تنفتح لك في زيارتك القادمة لهذه القائمة.'}`)};
+const obNo=n=>{const s=OBS[n],l=XL();sfx('no');bub(`<b>${s.n}</b>${l<s.l?`تنفتح لك عند المستوى ${s.l}${s.h?'، '+s.h:''}. أنت الآن في المستوى ${l}.`:'تنفتح لك في زيارتك القادمة لهذه القائمة.'}`)};
 const bub=(h,t=2800)=>{const e=$('obt');e.innerHTML=h;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(bub.t);bub.t=setTimeout(()=>e.hidden=true,t)};
 let obk=null;
-const obMenu=()=>{for(const b of $('s-menu').querySelectorAll('[data-go]')){const l=!obOn(b.dataset.go);b.classList.toggle('lk_',l);if(l)b.setAttribute('aria-description','مقفل');else b.removeAttribute('aria-description')}
+const obMenu=()=>{for(const b of $('s-menu').querySelectorAll('[data-go]')){const l=!obOn(b.dataset.go);b.classList.toggle('lk_',l);if(l)b.dataset.l=OBS[b.dataset.go].l;if(l)b.setAttribute('aria-description','مقفل');else b.removeAttribute('aria-description')}
  if(!obk&&!$('obc').dataset.v){const k=obNext();if(k){obOpen(k);obk=k;$('obc').dataset.v=1;const s=OBS[k];$('obi').src=`ui/${s.im}.webp`;$('oct').textContent=s.n;$('ocx').textContent=typeof s.t==='function'?s.t():s.t;$('ocb').innerHTML=`<span class="fit">${s.b}</span>`;sfx('reward',{v:.7});obMenu();return}}
  $('obc').hidden=!obk;if(obk)$('fcard').hidden=true};
 const obOut=n=>{obk=null;sfx('tap');$('obc').hidden=true;if(n)go(n);else menuUI()};

@@ -1,6 +1,7 @@
 /* إضافات نسخة أندرويد وحدها. لا تُحمَّل في نسخة المتصفح. تصل مع بقية ملفات اللعبة في التحديث الذاتي. */  /* 9 */
 /* زر الرجوع في الهاتف: 1 تعني أن اللعبة تصرفت، و0 تعني إخفاء التطبيق */
 window.appBack=()=>{
+ if(XO){($('xlt')||$('xcl')||$('xnx'))?.click();return 1}
  if(cur==='play'){pause();return 1}
  if(cur==='pause'){go('play',true);return 1}
  const b=[...document.querySelectorAll('#s-'+cur+' [data-back]')].find(e=>e.offsetParent!==null&&!e.disabled);

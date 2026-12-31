@@ -99,7 +99,7 @@ const vPoof=(e,c)=>{const g=e.mb||e.elite||e.t===2?1.45:1,x=e.x,z=e.z,k=c.map(v=
 
 /* ---------- ربط كل تأثير في اللعبة بشكله ---------- */
 const SPC_={fire:[2.7,.75,.12],bolt:[2.7,1.55,.12],rain:[1.0,1.7,.25],beam:[2.8,1.15,.08],ice:[.45,1.7,2.4],storm:[2.4,1.1,.40],salt:[1.25,1.35,2.3],lid:[2.5,1.25,.55],broth:[.6,2.1,.45],steam:[1.6,1.9,2.2],knives:[1.2,1.6,2.4],ally:[2.4,1.7,.9]};
-const vCast=id=>{jCast(id);const c=SPC_[id],x=P.x,z=P.z;vRune(0,0,1.75,c,.62,P);vStar(x+Math.sin(P.a)*.7,1.5,z+Math.cos(P.a)*.7,1.25,c,.20);for(let i=0,n=vN(9);i<n;i++){const a=i/n*TAU,r=1.7;vx_({k:1,x:x+Math.sin(a)*r,y:.25,z:z+Math.cos(a)*r,vx:-Math.sin(a)*3.4+Math.cos(a)*3,vy:4.4,vz:-Math.cos(a)*3.4-Math.sin(a)*3,dr:.6,l:.42,s:.06,s1:.02,c,st:.10})}
+const vCast=id=>{jCast(id);const c=spc(id),x=P.x,z=P.z;vRune(0,0,1.75,c,.62,P);vStar(x+Math.sin(P.a)*.7,1.5,z+Math.cos(P.a)*.7,1.25,c,.20);for(let i=0,n=vN(9);i<n;i++){const a=i/n*TAU,r=1.7;vx_({k:1,x:x+Math.sin(a)*r,y:.25,z:z+Math.cos(a)*r,vx:-Math.sin(a)*3.4+Math.cos(a)*3,vy:4.4,vz:-Math.cos(a)*3.4-Math.sin(a)*3,dr:.6,l:.42,s:.06,s1:.02,c,st:.10})}
  if(id==='steam'||id==='ally')vSmoke(id==='ally'?x+Math.sin(P.a)*1.5:x,.4,id==='ally'?z+Math.cos(P.a)*1.5:z,11,id==='ally'?[1.7,1.45,1.05]:[1.6,1.8,1.95],{r:.8,s:.6,s1:1.5,l:.9,a:.6});if(id==='lid')vWave(x,z,2.4,c,.5);if(id==='broth'){vWave(x,z,2.2,c,.6);vTwk(x,.8,z,12,c,1.1)}if(id==='salt'){vWave(x,z,8.5,c,.9,.6);vTwk(x,1,z,22,[1.7,1.8,2.6],5,1.5)}};
 const vRise=(o,c,r=.9)=>{const a=rnd(0,TAU);vx_({k:1,o,x:Math.sin(a)*r,y:.1,z:Math.cos(a)*r,vx:0,vy:rnd(2.4,4.2),vz:0,l:rnd(.4,.7),s:.05,s1:.02,c,st:.12})};
 /* كل إطار: يلاحق التأثيرات الجارية */

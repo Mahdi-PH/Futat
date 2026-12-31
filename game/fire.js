@@ -23,7 +23,7 @@ const say_=t=>(run.msg??=[]).push(t),sayAll=()=>{(run.msg||[]).forEach((t,i)=>se
 /* اليد الباردة: صحة أقل حتى يسقط أول وحش */
 const chill=()=>{if(!FI.cold||run.kind==='duel')return;run.cold=Math.round(P.max*FIR.cold);P.max-=run.cold;P.hp=Math.min(P.hp,P.max)};
 const warmUp=()=>{FI.cold=false;if(!run.cold)return;P.max+=run.cold;if(mode!=='end')P.hp=Math.min(P.max,P.hp+run.cold);run.cold=0};
-const beastFell=()=>{if(run.kind==='duel')return;const c=run.cold;warmUp();const f=fireLit();if(mode==='play'){if(c)say_('دفئت يدك، وعادت صحتك');if(f&&obOn('fire'))say_(`ارتفعت النار: ${f.b} من ${FIR.max}`)}save()};
+const beastFell=()=>{xp(XPT.beast+10*Math.min(4,mode==='end'?stage:stage-1),'الوحوش');if(run.kind==='duel')return;const c=run.cold;warmUp();const f=fireLit();if(mode==='play'){if(c)say_('دفئت يدك، وعادت صحتك');if(f&&obOn('fire'))say_(`ارتفعت النار: ${f.b} من ${FIR.max}`)}save()};
 const giftOk=()=>FI.lv>=FIR.max&&FI.gift!==dayN();
 const giftTake=()=>{if(!giftOk())return null;FI.gift=dayN();const a={...CF.ing};addIng(FIR.gift);save();return Object.keys(ING).filter(k=>(CF.ing[k]||0)>(a[k]||0)).map(k=>[k,CF.ing[k]-(a[k]||0)])};
 /* ---------- الشاشة والموقد وبطاقة العودة ---------- */

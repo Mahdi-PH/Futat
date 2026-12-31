@@ -5,11 +5,11 @@ const PSK={chili:'ينفث كرة نار',mint:'يجمّد من حوله',nut:'�
 const petName=p=>(p.bk?BKN[p.bk].pet:PNAME[p.sk]||'نهم')+(p.n>1?' '+p.n:'');
 const tame=(parts,x={})=>{const sk=parts[0]||null,n=x.bk?1:SAVE.pets.filter(p=>p.sk===sk&&!p.bk).length+1,p={parts:[...parts],sk,n,...x};if(SAVE.pets.length>=12){const i=SAVE.pets.findIndex((q,i)=>i!==SAVE.pet&&petLv(q)<5);SAVE.pets.splice(i<0?(SAVE.pet===0?1:0):i,1)}SAVE.pets.push(p);SAVE.pet=SAVE.pets.length-1;save();return p};
 let pet=null;
-const newPet=()=>{const p=SAVE.pets[SAVE.pet];pet=p&&run.kind!=='duel'?{x:-1.6,y:0,z:4,a:Math.PI,sc:.40+.055*(petLv(p)-1),pw:1+.22*(petLv(p)-1),sks:[p.sk,...(p.sx||[])],si:0,s:'walk',go:false,flash:0,walk:0,mv:0,roar:.8,v:{},far:1,bk:p.bk,parts:p.parts,sk:p.sk,lv:petLv(p),tr:trOf(p),cd:2,sd:4,show:k=>p.parts.includes(k)?1:0}:null};
+const newPet=()=>{const p=SAVE.pets[SAVE.pet];pet=p&&run.kind!=='duel'?{x:-1.6,y:0,z:4,a:Math.PI,sc:.40+.055*(petLv(p)-1),pw:(1+.22*(petLv(p)-1))*(1+.08*xf('w',1)),sks:[p.sk,...(p.sx||[])],si:0,s:'walk',go:false,flash:0,walk:0,mv:0,roar:.8,v:{},far:1,bk:p.bk,parts:p.parts,sk:p.sk,lv:petLv(p),tr:trOf(p),cd:2,sd:4,show:k=>p.parts.includes(k)?1:0}:null};
 const stepPet=dt=>{const b=pet,p=P;if(!b)return;if(b.duo){stepDuo(dt);return}if(targets().length)bond(dt*1.0);if(b.tr==='loyal'&&p.hp<p.max*.3&&(b.ly_=(b.ly_||0)-dt)<=0){b.ly_=40;heal(20);num(b.x,2.4,b.z,'لا تسقط!','h');sfx('heal',{x:b.x})}b.cd-=dt;b.sd-=dt;b.roar-=dt;b.t=(b.t||0)-dt;b.mv=0;if(b.s==='bite'&&b.t<=0){b.s='walk';b.go=false}
  const T=near(b,9)[0],far=dist(b,p)>6.5,to=T&&!far?T:p,r=to===p?2.1:to===B?1.75*B.sc+.7:1.3,d=dist(b,to);b.a=turn(b.a,ang(b,to),dt*7);
  if(b.jump>0){b.jump-=dt;b.x+=Math.sin(b.a)*15*dt;b.z+=Math.cos(b.a)*15*dt;b.walk+=dt*20;b.mv=1;for(const t of near(b,1.2))if(!b.hit.has(t)){b.hit.add(t);strike(t,26*b.pw,b,true,false,8)}}
- else if(d>r){const v=(to===p?Math.min(7,2+d*1.6):4.4)*dt;b.x+=Math.sin(b.a)*v;b.z+=Math.cos(b.a)*v;b.walk+=dt*11;b.mv=1}
+ else if(d>r&&(to===p||gapTo(b,to)>.5)){const v=(to===p?Math.min(7,2+d*1.6):4.4)*dt;b.x+=Math.sin(b.a)*v;b.z+=Math.cos(b.a)*v;b.walk+=dt*11;b.mv=1}
  else if(T&&!far&&b.cd<=0){b.cd=b.tr==='fierce'?1.1:1.5;b.s='bite';bond(2.1);b.go=true;b.t=.3;strike(T,15*b.pw*(b.tr==='glutton'?1.25:1),b,true,false,4);sfx('chomp',{x:b.x,v:.45,r:1.6})}
  keep(b,8.6*AZ);
  if(b.sd<=0&&(T||(b.sk==='honey'&&p.hp<p.max))){const k=b.sks[b.si++%b.sks.length];b.sd=(9-(b.pw-1)*3.4)*(b.tr==='calm'?.75:1);b.roar=.5;sfx('growl',{x:b.x,r:1.7,v:.7});
@@ -19,7 +19,7 @@ const stepPet=dt=>{const b=pet,p=P;if(!b)return;if(b.duo){stepDuo(dt);return}if(
   if(k==='coffee'){b.a=ang(b,near(b,20).pop());b.jump=.45;b.hit=new Set;sfx('dash',{x:b.x})}
   if(k==='lemon'){for(const t of near(b,8).slice(0,3)){fx.push({k:'arcT',a:{x:b.x,z:b.z},b:{x:t.x,z:t.z},t:.25});strike(t,20*b.pw,b,true)}sfx('bolt',{x:b.x,v:.6,r:1.3})}
   if(k==='raisin')zones.push({k:'blast',x:T.x,z:T.z,r:2.4,t:.5});
-  if(k==='honey')heal(8*b.pw)}};
+  if(k==='honey')heal(8*b.pw);if(xf('w',4))heal(5)}};
 
 /* ---------- الوصفات ---------- */
 const RECIPES=[

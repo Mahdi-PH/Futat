@@ -26,7 +26,7 @@ const BIGZ=()=>zones.some(q=>q.T&&q.t>0&&q.t<.55);
 const think=dt=>{const b=B;if(b.bk)bkTick(b);const d=dist(b,P),st=Math.min(stage,LASTS),tm=D().tm,sc=b.sc;b.flash-=dt;b.roar-=dt;b.mv=0;b.grow=Math.min(1,b.grow+dt*1.3);b.up=Math.max(0,(b.up||0)-dt);for(const k in b.taste)b.taste[k]=Math.max(0,b.taste[k]-dt*.045);
  if(b.s==='drop'){b.t-=dt;b.y=Math.max(0,b.y-dt*17);if(b.y===0&&!b.ld){b.ld=1;slam_(b.x,b.z,4.2*b.sc);shake=.8;sfx('stomp');burst(b.x,.2,b.z,[.95,.93,.9],26,7)}if(b.y===0&&b.t<=0){b.s='walk';b.t=1.6;b.roar=1.1;shake=.6;sfx('stomp');vx(b,'roar',{w:.12});sfx('imp');duck(.25,1.8);buzz(90);crack(b.x,b.z,3*b.sc)}return}
  if(b.s==='flee'){b.t-=dt;if(b.t<1.08){if(b.ps){b.ps=null;shock(b.x,b.z,7,[2.4,1.6,.7],.5);dust(b.x,b.z,3*b.sc);sfx('dash',{x:b.x,r:.6})}b.y+=dt*16}if(b.t<=0){const nb=tameBk(b.bk);B=null;stage++;coin(20);bump('beasts');beastFell();beastOut();heal(30+(has('honey')?15:0),true);reward();if(nb)toast(`تبعك ${petName(nb)} الصغير!`,2.6)}return}
- if(b.burn>0){b.burn-=dt;b.hp-=dt*5}b.slow-=dt;
+ if(b.burn>0){b.burn-=dt;b.hp-=dt*5*burnK()}b.slow-=dt;
  if(b.hp<=0){if(stage<(run.end??LASTS)&&run.kind!=='duel'){b.s='flee';b.t=1.5;b.ps='stun';b.hid=0;slo=.75;filmFell(b,1.55)||cine(b,1.5,.66);fx.push({k:'lum',x:b.x,z:b.z,r:9,c:[2.6,1.8,.7],t:.7,T:.7});burst(b.x,1.5*b.sc,b.z,[1,.7,.2],34,8);P.slowT=0;shots=[];foes=[];zones=[];toast(WIN_+' '+(b.bk?BKN[b.bk].win:'هرب الوحش'),2);vx(b,'end');duck(.3,1)}else{slo=1.1;b.ps='stun';b.hid=0;b.poof=.32;slam_(b.x,b.z,5);burst(b.x,1.5,b.z,[.5,.25,.6],50,9);burst(b.x,2,b.z,[1,.75,.2],40,11);shake=1;sfx('boom');sfx('imp',{v:1.1});vx(b,'end',{w:.12});duck(.1,2);finish(true)}return}
  if(b.ph<3&&b.hp<b.max*(b.ph===1?.66:.33)&&b.s!=='up'){b.hp=b.max*(b.ph===1?.66:.33);phaseUp(b);return}
  if(b.s==='up'){b.t-=dt;b.a=turn(b.a,ang(b,P),dt*3);if(b.t<=0){b.s='walk';b.t=.7;ripple(b.x,b.z,12*(b.ph>2?1.1:1),6.2);if(b.ph>2)setZ(.45,()=>ripple(b.x,b.z,12,6.2));slam_(b.x,b.z,3.4*b.sc);sfx('stomp',{x:b.x});shake=.5}return}
@@ -34,7 +34,7 @@ const think=dt=>{const b=B;if(b.bk)bkTick(b);const d=dist(b,P),st=Math.min(stage
  if(b.frz>0){b.frz-=dt;return}
  vMut(b);b.t-=dt;b.open-=dt;
  const sp=(b.slow>0?.65:1)*(bHas('honey')?.8:1)*[1,1.10,1.32][b.ph-1],tr=(bHas('nut')?1.4:2.6)*dt,to=ang(b,P)+(b.miss||0),FR=mix('chili','lemon')?7.6:6;
- if(b.s==='walk')rgDash(b,dt,d,to);if(b.s==='walk'&&b.ds>0)b.a=turn(b.a,to,tr);else if(b.s==='walk'){if(b.bk){if(b.roar<=0||b.stl)bkMove(b,dt,d,sp,to,sc);else b.a=turn(b.a,to,tr)}else b.a=turn(b.a,to,tr);if(!b.bk&&d>2.6*sc&&b.roar<=0){b.mv=1;b.x+=Math.sin(b.a)*2.5*sp*dt;b.z+=Math.cos(b.a)*2.5*sp*dt;const o=b.walk/Math.PI|0;b.walk+=dt*7*sp;if((b.walk/Math.PI|0)!==o)sfx('pad4',{x:b.x,r:1.15-st*.07})}
+ if(b.s==='walk')rgDash(b,dt,d,to);if(b.s==='walk'&&b.ds>0)b.a=turn(b.a,to,tr);else if(b.s==='walk'){if(b.bk){if(b.roar<=0||b.stl)bkMove(b,dt,d,sp,to,sc);else b.a=turn(b.a,to,tr)}else b.a=turn(b.a,to,tr);if(!b.bk&&d>2.6*sc&&gapTo(P,b,HR)>.2&&b.roar<=0){b.mv=1;b.x+=Math.sin(b.a)*2.5*sp*dt;b.z+=Math.cos(b.a)*2.5*sp*dt;const o=b.walk/Math.PI|0;b.walk+=dt*7*sp;if((b.walk/Math.PI|0)!==o)sfx('pad4',{x:b.x,r:1.15-st*.07})}
   if(bHas('honey')&&(b.pool-=dt)<0){b.pool=1.3;zones.push({k:'honey',x:b.x-Math.sin(b.a)*1.5,z:b.z-Math.cos(b.a)*1.5,r:1.3,t:5,hot:mix('honey','chili')})}
   if(b.t<=0&&BIGZ()&&(b.bw=(b.bw||0)+1)<5)b.t=.22;else if(b.t<=0){b.bw=0;atkGo(b,d,FR,st,tm)}}
  else if(RGS[b.s])rgStep(b,dt,d,to,tm,sc,st);
@@ -55,6 +55,6 @@ const think=dt=>{const b=B;if(b.bk)bkTick(b);const d=dist(b,P),st=Math.min(stage
   if(b.s==='rush'){const rv=mix('coffee','honey')?9:13.5;b.x+=Math.sin(b.a)*rv*dt;b.z+=Math.cos(b.a)*rv*dt;b.walk+=dt*20;if(d<RW*sc)hurt(18);if(keep(b,8.2*AZ)){b.s='stun';b.t=mix('nut','coffee')?3.6:2;shake=.6;slam_(b.x,b.z,3*sc);toast('داخ!',.8);sfx('stomp',{x:b.x});sfx('dizzy',{x:b.x,w:.15});vx(b,'hurt',{w:.1});buzz(60);return}}
   if(b.s==='hop'||b.s==='wave'){const k=Math.min(1,dt*9);b.x+=(b.tx-b.x)*k;b.z+=(b.tz-b.z)*k;b.y=Math.sin(clamp(b.t/.5,0,1)*Math.PI)*(b.s==='wave'?4:2.5);if(b.t<=0){b.y=0;shake=.4;slam_(b.x,b.z,2.6*sc);sfx('stomp',{x:b.x,v:.7,r:1.2});if(dist(b,P)<2)hurt(14);if(b.s==='wave'){ripple(b.x,b.z);if(b.ph>2)setZ(.5,()=>ripple(b.x,b.z))}}}
   if(b.t<=0){b.s='walk';b.miss=0;const chain=Math.random()<(b.ph>2?.5:b.ph>1?.36:.13)+D().ch;b.t=rgChain(b,chain?.42:(1.4-st*.09)*(.5+tm*.5)*(mix('coffee','lemon')?.72:1)*[1,.88,.66][b.ph-1])}}
- if(d<1.75*sc&&b.s!=='stun'&&b.y<1&&!(b.go&&BKT[b.s]&&b.s!=='plate'&&b.s!=='bub')&&!rgHid(b)){const a=ang(b,P);P.x=b.x+Math.sin(a)*1.75*sc;P.z=b.z+Math.cos(a)*1.75*sc}keep(b,8.3*AZ)};
+ keep(b,8.3*AZ)};
 /* أفعال مؤجلة بزمن اللعب */
 let LATER=[];const setZ=(t,f)=>LATER.push({t,f});const stepLater=dt=>{for(const l of LATER)l.t-=dt;const r=LATER.filter(l=>l.t<=0);LATER=LATER.filter(l=>l.t>0);for(const l of r)if(mode==='play')l.f()};

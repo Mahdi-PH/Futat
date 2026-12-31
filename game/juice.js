@@ -71,7 +71,7 @@ const jOff=()=>{SWV.length=HZV.length=HZQ.length=LTS.length=LTQ.length=JQ.length
 /* قذائف تجرّ خلفها نارًا ودخانًا */
 const comet=(x,y,z,n,c,{v=7,em='fire',s=.16,l=.95}={})=>{for(let i=vN(n);i--;){const a=rnd(0,TAU),w=v*rnd(.55,1.15);vx_({k:em==='ice'?7:0,x,y,z,vx:Math.sin(a)*w,vy:rnd(5,9.5),vz:Math.cos(a)*w,g:15,dr:.4,l:l*rnd(.7,1.1),s:s*rnd(.8,1.3),s1:s*.4,c,st:em==='ice'?.05:0,emt:LQ()?.08:LITE?.05:.034,em:o=>{em==='fire'?vx_({k:3,x:o.x,y:o.y,z:o.z,vx:0,vy:.6,vz:0,l:.32,s:.24,s1:.08,c:[2.6,.85,.11],rot:rnd(-1,1),as:1.1}):vx_({k:em==='ice'?9:0,x:o.x,y:o.y,z:o.z,vx:0,vy:.2,vz:0,l:.35,s:.11,s1:.02,c});if(em==='fire'&&Math.random()<.4)vx_({k:4,x:o.x,y:o.y,z:o.z,vx:0,vy:.7,vz:0,l:.6,s:.16,s1:.5,c:[.17,.10,.10],a:.38,rot:rnd(0,6)})}})}};
 /* ضربة البطل */
-const jHit=(a,big,cr,hB)=>{kick(a,big?3.4:cr?2.6:1.25);const x=P.x+Math.sin(a)*1.7,z=P.z+Math.cos(a)*1.7,c=(WCOL[P.wpn]||WCOL.fork);lite_(x,1.2,z,c.map(v=>v*1.5+.6),big?6:4,big?.26:.15);if(big||cr){dim_(.16,.22);swv(x,1,z,big?3.6:2.4,big?.018:.012,.34);PC_[0]=clamp(pr3(x,1,z)[0]/W,.2,.8);PC_[1]=clamp(1-pr3(x,1,z)[1]/H,.2,.8)}};
+const jHit=(a,big,cr,hB)=>{kick(a,big?3.4:cr?2.6:1.25);const x=P.x+Math.sin(a)*1.7,z=P.z+Math.cos(a)*1.7,c=wCol();lite_(x,1.2,z,c.map(v=>v*1.5+.6),big?6:4,big?.26:.15);if(big||cr){dim_(.16,.22);swv(x,1,z,big?3.6:2.4,big?.018:.012,.34);PC_[0]=clamp(pr3(x,1,z)[0]/W,.2,.8);PC_[1]=clamp(1-pr3(x,1,z)[1]/H,.2,.8)}};
 const jKill=e=>{const mb=e.mb,c=FT[e.t].c;corpse(e);if(mb)ink([1,.86,.55]);const last=phase==='wave'&&!goal&&waves<=0&&!foes.some(o=>o!==e&&o.hp>0)&&nodeK!=='queen',dc=DY[DY.length-1].c;lite_(e.x,1.2,e.z,dc.map(v=>v*1.6),mb?9:5,mb?.7:.32);kick(ang(P,e),mb?4:1.4);
  if(mb){slo=Math.max(slo,.85);stop=.08;lines(e,.6,.7);dim_(.45,1.1);flash([1.6,.8,.25],.22,.35);swv(e.x,1.4,e.z,9,.042,.8);swv(e.x,1.4,e.z,5,.03,.6,.12);vWave(e.x,e.z,7,[2.7,1.5,.35],.7);vPow(e.x,1.5,e.z,2.2,[2.9,.95,.08],.3);comet(e.x,1.3,e.z,9,VGL,{v:8});vTwk(e.x,1.2,e.z,18,VGL,2.6,1.6);if(kOk()&&!FILM)CIN={t:1.35,T:1.35,k:.58,o:{x:e.x,z:e.z}};return}
  if(last){slo=Math.max(slo,.50);lines(e,.50,.55);dim_(.34,.6);swv(e.x,1,e.z,5.5,.026,.55);vWave(e.x,e.z,4.2,dc,.55);PUN=Math.max(PUN,.018);comet(e.x,.9,e.z,4,dc,{v:6});if(kOk()&&!FILM)CIN={t:.95,T:.95,k:.66,o:{x:e.x,z:e.z}}}
@@ -81,7 +81,7 @@ const jPart=k=>{B.flash=0;dim_(.40,.6);const c=FOODS[k].c.map(v=>v*2.2+.25),y=2.
 /* المراوغة في اللحظة الأخيرة */
 const jPerfect=()=>{P.pf=.5;dim_(.40,.7);vig([.05,.18,.70],.62,.75);swv(P.x,1.1,P.z,6,.034,.6);lines(P,.34,.38);vRune(0,0,2.1,[.5,1.3,2.8],.6,P);vTwk(P.x,1,P.z,12,[.7,1.5,2.8],1.5);lite_(P.x,1.4,P.z,[1.2,2.8,6],6,.45);if(GHS.length<6&&!LQ())for(let i=0;i<3;i++){const g={...P,v:{...P.v},show:1,inv:0,dw:0};g.x-=P.dx*i*.75;g.z-=P.dz*i*.75;GHS.push({p:g,l:.55-.08*i,T:.55,c:[.15,.6,3.0]})}};
 /* البطل يتألم */
-const jHurt=()=>{kick(rnd(0,TAU),4.2);vig([.62,.02,.02],.55,.5);swv(P.x,1.1,P.z,3.2,.022,.36);lite_(P.x,1.4,P.z,[5,.6,.3],5,.25);vStar(P.x,1.2,P.z,1.3,[2.8,.5,.25],.16);vSpark(P.x,1.1,P.z,8,[2.7,.45,.2],8)};
+const jHurt=()=>{kick(rnd(0,TAU),4.2);vig([.62,.02,.02],.32,.42);swv(P.x,1.1,P.z,3.2,.022,.36);lite_(P.x,1.4,P.z,[5,.6,.3],5,.25);vStar(P.x,1.2,P.z,1.3,[2.8,.5,.25],.16);vSpark(P.x,1.1,P.z,8,[2.7,.45,.2],8)};
 /* ثقل الأرض عند سقوط الكبار */
 const jSlam=(x,z,r)=>{if(r<2.3)return;swv(x,.3,z,r*2.1,Math.min(.040,.008*r),.42+.03*r);lite_(x,1,z,[3.4,1.9,.7],r*2,.25);const n=vN(Math.min(11,4+r*1.6));for(let i=0;i<n;i++){const a=i/n*TAU+rnd(-.2,.2),d=r*rnd(.45,.85);vx_({k:4,x:x+Math.sin(a)*d,y:.2,z:z+Math.cos(a)*d,vx:Math.sin(a)*r*1.4,vy:rnd(1.2,2.8),vz:Math.cos(a)*r*1.4,dr:2.8,l:rnd(.6,1.1),s:.30+r*.05,s1:.75+r*.20,c:stage===2?[1.0,1.2,1.35]:stage===3?[.36,.20,.15]:[.78,.62,.48],a:.42,rot:rnd(0,6),vr:rnd(-.8,.8)})}};
 /* زئير: ثلاث حلقات هواء من الفم وهالة لهاث */
@@ -89,7 +89,7 @@ const jRoar=(b,v=1)=>{const s=b.sc||1,x=b.x+Math.sin(b.a||0)*1.4*s,z=b.z+Math.co
 
 /* التعويذات: لحظة الإلقاء */
 const LCO={fire:[7,2.2,.3],bolt:[6,3.6,.7],rain:[2.4,3.6,.8],beam:[7,3.4,.6],ice:[1.6,5,7],storm:[5,2.4,.9],salt:[2.4,2.8,6],lid:[5,2.6,1],broth:[1.4,5,1.2],steam:[4,4.6,5],knives:[2.6,3.4,6],ally:[5,3.6,1.8]};
-const jCast=id=>{const c=SPC_[id],x=P.x,z=P.z,sn=Math.sin(P.a),cs=Math.cos(P.a);lite_(x+sn*.8,1.5,z+cs*.8,LCO[id],6.5,.42);vig(c.map(v=>v*.22),.34,.45);swv(x,1.1,z,2.8,.013,.36);kick(P.a+Math.PI,id==='beam'||id==='fire'?2.6:1.4);
+const jCast=id=>{const c=spc(id),x=P.x,z=P.z,sn=Math.sin(P.a),cs=Math.cos(P.a);lite_(x+sn*.8,1.5,z+cs*.8,LCO[id],6.5,.42);vig(c.map(v=>v*.22),.34,.45);swv(x,1.1,z,2.8,.013,.36);kick(P.a+Math.PI,id==='beam'||id==='fire'?2.6:1.4);
  if(id==='fire'){vFire(x+sn*1.1,1.0,z+cs*1.1,6,{r:.2,s:.35,s1:.7,l:.32,up:1.2,v:3});vSpark(x+sn,1.1,z+cs,10,VHT,10,{a:P.a,sp:.55})}
  if(id==='bolt'){dim_(.58,.55);vZap([x,1.7,z],[x+rnd(-1,1),9,z-3],.4,undefined,.2,2)}
  if(id==='rain'){vig([.16,.30,.05],.45,1.4);for(let i=0;i<vN(8);i++){const a=rnd(0,TAU);vx_({k:1,x:x+Math.sin(a)*.7,y:.4,z:z+Math.cos(a)*.7,vx:0,vy:rnd(12,19),vz:0,l:.5,s:.07,s1:.02,c,st:.10})}}

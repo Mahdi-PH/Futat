@@ -62,6 +62,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
  <button class="a" id="fireb" data-go="fire" style="--x:92;--y:14;--w:148;--h:148"></button><button class="a rb" id="hq" data-go="how" aria-label="كيف تلعب" style="--x:125;--y:206;--w:82;--h:82">؟</button>
  <button class="a" id="cafeb" data-go="cafe" aria-label="المائدة الكبرى" style="--x:812;--y:14;--w:148;--h:148"><img src="ui/t-table.webp" alt=""><b>المائدة</b><i id="cfd" hidden></i></button>
  <button class="a rb" id="accb" data-go="acc" style="--x:845;--y:206;--w:82;--h:82"><img src="ui/i-hero.webp" alt=""><b id="accn"></b><i></i></button>
+ <button class="a" id="lvlb" data-go="xbk" style="--x:88;--y:322;--w:156;--h:190"></button>
  <div class="a" id="recw" style="--x:70;--y:1492;--w:884;--h:92"><p id="pd"></p><p id="recs"></p></div>
  <div class="a svd" id="fcard" hidden style="--x:-300;--y:-300;--w:1624;--h:2136"><div class="svn"><h3 id="fct"></h3><p id="fcx"></p><button class="gb" id="fcb"><span class="fit">أشعل النار</span></button></div><button class="alt" id="fcz">لاحقًا</button></div>
  <div class="a svd" id="obc" hidden role="dialog" aria-labelledby="oct" style="--x:-300;--y:-300;--w:1624;--h:2136"><span id="obl">انفتح لك</span><img id="obi" src="ui/lock.webp" alt=""><div class="svn"><h3 id="oct"></h3><p id="ocx"></p><button class="gb" id="ocb"></button></div><button class="alt" id="ocz">لاحقًا</button></div></div></section>
@@ -109,7 +110,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 #esy{text-align:center;color:var(--soft);margin:0 0 14px;line-height:1.5}#eu{background:var(--plum2);border-radius:14px;padding:10px 10px 4px;margin-top:12px}
 </style>
 <section class="scr art sm" id="s-gear" hidden><div class="stg" data-bg="bgw"><h2 class="vh">الأسلحة</h2><button class="a bk" data-back aria-label="رجوع" style="--x:836;--y:16;--w:132;--h:132"></button>
- <div id="wg"></div><img class="a" id="wh" src="ui/g-fork.webp" alt="" style="--x:120;--y:462;--w:300;--h:402"><div class="a pl_" id="wd" style="--x:494;--y:524;--w:460;--h:152"></div><div id="wb"></div>
+ <div id="wg"></div><img class="a" id="wh" src="ui/g-fork.webp" alt="" style="--x:120;--y:462;--w:300;--h:402"><div class="a pl_" id="wd" style="--x:494;--y:524;--w:460;--h:152"></div><div id="wb"></div><button class="a mst" id="wm" style="--x:140;--y:868;--w:260;--h:54"></button>
  <button class="a gb" id="wgo" style="--x:216;--y:928;--w:592;--h:118"></button><div id="hg"></div><p class="a cap" id="hd" style="--x:90;--y:1462;--w:844;--h:64"></p></div></section>
 <section class="scr art sm" id="s-quest" hidden><div class="stg" data-bg="bgq"><h2 class="vh">المهام</h2><button class="a bk" data-back aria-label="رجوع" style="--x:836;--y:10;--w:128;--h:128"></button>
  <div id="qzg"></div><div class="a qdc" style="--x:656;--y:772;--w:280;--h:280"><img id="qzi" alt=""></div><div class="a qtt" id="qzt" style="--x:172;--y:786;--w:412;--h:72"></div><div class="a ink" id="qzd" role="status" style="--x:122;--y:874;--w:484;--h:88"></div><div class="a qbr" id="qzb" style="--x:142;--y:978;--w:434;--h:42"></div>
@@ -178,10 +179,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
  <img class="tm" src="ui/tom-l.webp" alt="" id="tml"><img class="tm" src="ui/tom-r.webp" alt="" id="tmr">
  <div id="slowv"></div><div id="frost"></div><div id="nums"></div>
  <button id="pause" aria-label="إيقاف مؤقت"></button><div id="coin"><i></i><span>0</span></div>
- <div id="me"><i id="cring" hidden></i><img id="ava" src="ui/avatar.webp" alt=""><div class="bar" id="hpb" role="meter" aria-label="الصحة"><i class="l"></i><i class="h"></i><i class="a"></i><span dir="ltr"></span></div><div id="mine"></div></div>
+ <div id="me"><i id="cring" hidden></i><img id="ava" src="ui/avatar.webp" alt=""><div class="bar" id="hpb" role="meter" aria-label="الصحة"><i class="l"></i><i class="h"></i><i class="a"></i><span dir="ltr"></span></div><div id="xpb" aria-hidden="true"><i></i></div><b id="xpl" aria-hidden="true"></b><em id="xpa" dir="ltr" aria-hidden="true"></em><div id="mine"></div></div>
  <div id="boss" hidden><h3 id="bname">الوحش الجائع</h3><div class="bar" id="bossb"><i class="l"></i><i class="h"></i></div><div id="parts"></div></div>
  <div id="goal" hidden><b id="gt"></b><i><i id="gb"></i></i></div><div id="toast" class="f" role="status"></div><div id="tip"></div>
- <div id="stick"><div></div></div><div id="sp"></div>
+ <div id="lvb" role="status" hidden><img src="ui/x-medal.webp" alt=""><u></u><div><img src="ui/x-ribbon.webp" alt=""><b></b></div><p></p></div><div id="stick"><div></div></div><div id="sp"></div>
  <button id="feast" aria-label="الوليمة الكبرى"><i></i></button><button id="duo" aria-label="اضرب مع رفيقك" hidden><i></i><u></u></button><button class="act" id="hit" aria-label="اضرب"><span>اضرب</span></button><button class="act" id="dash" aria-label="راوغ" data-c="2"><i></i><i></i></button>
 </div>
 
@@ -214,8 +215,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 <section class="scr" id="s-mem" hidden><div class="mm"><h2 id="memn"></h2><div id="memx"></div><button class="go" id="memb">أكمل</button></div></section>
 <section class="scr art" id="s-end" hidden><div class="stg" id="endst" data-bg="bg6">
  <div class="a" id="etb" style="--x:100;--y:4;--w:826;--h:268"><h2 id="et"></h2></div><div class="a" id="stt" style="--x:50;--y:838;--w:926;--h:344"></div><div id="es"></div>
+ <div class="a" id="xpe"><s><i></i></s><img class="bz" src="ui/x-bar.webp" alt=""><b></b><img id="xpr" src="ui/xb-0.webp" alt=""><u></u></div>
  <div class="a" id="note" style="--x:62;--y:700;--w:900;--h:150"></div>
  <button class="a" id="again" style="--x:203;--y:1200;--w:616;--h:160"></button><button class="a" id="home" style="--x:298;--y:1372;--w:430;--h:113" aria-label="القائمة الرئيسية"></button></div></section>
+<section class="scr art sm" id="s-xbk" hidden><div class="stg" data-bg="bgk"><h2 class="vh">دفتر الطاهي</h2><button class="a rbk" data-back aria-label="رجوع" style="--x:836;--y:6;--w:122;--h:122;background:url(ui/back.webp) center/100% 100%;transform:scaleX(-1)"></button>
+ <div id="xbm"></div><b class="a" id="xbl" style="--x:472;--y:342;--w:80;--h:80"></b><div class="a" id="xbb" style="--x:274;--y:465;--w:477;--h:53"></div><div id="xbs"></div><div class="a" id="xbt" style="--x:206;--y:1138;--w:612;--h:62"></div><button class="a gb" id="xbg" style="--x:246;--y:1334;--w:532;--h:110"></button></div></section>
+<div id="xo" hidden role="dialog" aria-label="مكافأة المستوى"><div class="stg" id="xos"></div></div><div id="xpt" role="status" hidden></div>
 <div id="fade"></div>
 
 <div id="oops" hidden style="position:fixed;inset:auto 12px 12px;z-index:9;background:#5b1713;color:#fff8ef;border-radius:12px;padding:10px 14px;font-size:14px;user-select:text;-webkit-user-select:text"></div>
@@ -255,6 +260,8 @@ addEventListener('error',e=>{const o=document.getElementById('oops');if(!o.hidde
 <script src="rage.js"></script>
 <script src="vfx.js"></script>
 <script src="juice.js"></script>
+<script src="solid.js"></script>
+<script src="xp.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
