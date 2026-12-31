@@ -18,7 +18,13 @@ let GRDY=0,GLOAD=null;/* 0 لم تجهز، 1 جاهزة، -1 تعذّرت */
 const germLoad=()=>GLOAD??=(async()=>{try{const L=await unpackMeshes('germs.json');if(!L)throw 0;for(const[,f]of GJ){await calmT();READY=L;f();READY=null;await nap()}GRDY=1;await fxTex();for(const k of[30,31,32])mainV(k).begin()}catch(e){READY=null;GRDY=-1;GLOAD=null;console.warn('germs',e)}})();
 /* ---------- أدوات ---------- */
 const DISH_R=1.95,gdish=()=>goal&&goal.k==='dish'?goal:null;
-const spoil=(n,x=0)=>{const G=gdish();if(!G||G.hp<=0)return;G.hp=Math.max(0,G.hp-n*1.5*D().dmg**.7*(1+stage*.05));G.hit=.35;if(n>=3){num(x,2.6,0,'-'+Math.round(n*1.5),'p');sfx('gulp',{v:.35,r:1.5})}};
+/* رفق الطبق: 1 على الهادئة، نصفه على المتوسطة، ولا شيء على العالية */
+const dEase=()=>D()===DIFF.hard?0:D()===DIFF.mid?.5:1;
+/* من يقصد الطبق الآن؟ يحمل علامة حمراء */
+const toDish=e=>!!gdish()&&e.hp>0&&!(e.born>0)&&(e.t===20||(e.t===21||e.t===24)&&!!e.tg||!!e.tp);
+/* الضربة الكبيرة قرب الطبق تدفع عنه من يقصده */
+const dishPush=()=>{const G=gdish(),k=dEase();if(!G||!k||Math.hypot(P.x,P.z)>5)return;let n=0;for(const e of foes)if(toDish(e)&&Math.hypot(e.x,e.z)<4.4){const a=ang({x:0,z:0},e),v=4+9*k;e.kx=Math.sin(a)*v;e.kz=Math.cos(a)*v;if(e.s==='wind'&&e.t!==24){e.s='walk';e.c=.5+.6*k}n++}if(n){shock(0,0,4.6,[1.5,2.0,.5],.45);sfx('guard',{x:0,r:.8,v:.5})}};
+const spoil=(n,x=0)=>{const G=gdish();if(!G||G.hp<=0)return;G.hp=Math.max(0,G.hp-n*(1.5-.45*dEase())*D().dmg**.7*(1+stage*.05));G.hit=.35;if(n>=3){num(x,2.6,0,'-'+Math.round(n*(1.5-.45*dEase())),'p');sfx('gulp',{v:.35,r:1.5})}};
 const dizzy=(e,t)=>{e.wk=Math.max(e.wk||0,t);e.s='walk';e.y=0;e.c=Math.max(e.c,.5)};
 const gzone=(k,x,z,r,t,o={})=>{const q={x,z};keep(q,8.6*AZ);zones.push({k,x:q.x,z:q.z,r,t,L:t,rot:rnd(0,TAU),...o});return q};
 const fuzz=(x,z,r=1.15)=>{if(zones.filter(q=>q.k==='fuzz').length<8)gzone('fuzz',x,z,r,13,{hp:2})};
@@ -57,7 +63,7 @@ const wiped=q=>{const p=P;if(p.atk>0&&q.cb!==p.combo+(p.atkN||0)&&dist(q,p)<q.r+
  for(const f of fx)if((f.k==='nova'||f.k==='storm'||f.k==='stuck')&&dist(f,q)<(f.r||2.2)+q.r*.6)return true;if(p.beam>0){const dx=q.x-p.x,dz=q.z-p.z,u=dx*Math.sin(p.a)+dz*Math.cos(p.a);if(u>0&&u<11&&Math.abs(dx*Math.cos(p.a)-dz*Math.sin(p.a))<q.r+.5)return true}if(p.orb>0&&dist(q,p)<2.6+q.r*.5)return true;return zones.some(z=>(z.k==='fireZ'||z.k==='yog'||z.k==='blast'||z.hot)&&dist(z,q)<z.r+q.r*.4)};
 const stepGerm=(dt,ed)=>{const p=P,G=gdish();if(p.para&&!(p.para.hp>0&&foes.includes(p.para)))p.para=null;
  for(const q of zones){
-  if(q.k==='fuzz'){if(wiped(q)){q.t=0;for(let i=0;i<5;i++)fx.push({k:'puff',x:q.x+rnd(-.6,.6),z:q.z+rnd(-.6,.6),t:.5,T:.5});sfx('plop',{x:q.x,v:.4,r:1.5});continue}const dd=Math.hypot(q.x,q.z);if(G){if(dd>1.5){const s=.42*ed/dd;q.x-=q.x*s;q.z-=q.z*s}if(dd<2.6+q.r*.3){q.t=Math.max(q.t,1);G.hp=Math.max(0,G.hp-2.3*D().dmg**.7*ed);G.hit=Math.max(G.hit||0,.1)}}if(dist(q,p)<q.r*.8){p.gas=Math.max(p.gas||0,.1);if((q.tk=(q.tk||.5)-dt)<=0){q.tk=1.2;hurt(4)}}}
+  if(q.k==='fuzz'){if(wiped(q)){q.t=0;for(let i=0;i<5;i++)fx.push({k:'puff',x:q.x+rnd(-.6,.6),z:q.z+rnd(-.6,.6),t:.5,T:.5});sfx('plop',{x:q.x,v:.4,r:1.5});continue}const dd=Math.hypot(q.x,q.z);if(G){if(dd>1.5){const s=.42*ed/dd;q.x-=q.x*s;q.z-=q.z*s}if(dd<2.6+q.r*.3){q.t=Math.max(q.t,1);G.hp=Math.max(0,G.hp-(2.3-.7*dEase())*D().dmg**.7*ed);G.hit=Math.max(G.hit||0,.1)}}if(dist(q,p)<q.r*.8){p.gas=Math.max(p.gas||0,.1);if((q.tk=(q.tk||.5)-dt)<=0){q.tk=1.2;hurt(4)}}}
   if(q.k==='pois'){if(dist(q,p)<q.r){p.gas=.4;if((q.tk=(q.tk||.35)-dt)<=0){q.tk=1;hurt(6)}}if(G&&Math.hypot(q.x,q.z)<q.r+1.2)G.hp=Math.max(0,G.hp-1.1*ed)}
   if(q.k==='slime'){if(dist(q,p)<q.r){p.gas=.3;if((q.tk=(q.tk||.25)-dt)<=0){q.tk=1;hurt(7)}}}
   if(q.k==='dough'&&dist(q,p)<q.r)p.gas=Math.max(p.gas||0,.1);
@@ -75,13 +81,14 @@ const stepGood=dt=>{const g=GB;if(!g)return;g.born-=dt;g.hitA-=dt;g.life-=dt;if(
 /* ---------- معركة «احمِ الطبق» ---------- */
 const DPOOL=[['mold','bact'],['mold','bact','virus','yeast'],['mold','bact','virus','yeast','shroom'],GK,GK];
 const dishStart=()=>{const G=goal;G.hp=G.max=100;G.w=0;G.W=3;G.nx=1.1;G.hit=0;G.i0={...run.ing};G.fr=1;P.x=0;P.z=3.6};
-const dishWave=()=>{const G=goal,first=SAVE.gs.dish<1&&!stage,L=first?DPOOL[0]:DPOOL[Math.min(stage,4)],n=(first?3:5)+G.w+Math.min(3,stage)+(HEAT(1)?1:0)+(D()===DIFF.hard?1:0),N=[];
+const dishWave=()=>{const G=goal,first=SAVE.gs.dish<1&&!stage,L=first?DPOOL[0]:DPOOL[Math.min(stage,4)],n=(first?3:5)+G.w+Math.min(3,stage)+(HEAT(1)?1:0)+(D()===DIFF.hard?1:0)-(first?0:dEase()>.9||dEase()&&G.w?1:0),N=[];
  for(let i=0;i<n;i++){let k=L[run.rng()*L.length|0];if(k==='para'&&N.filter(q=>q==='para').length>1||k==='virus'&&N.filter(q=>q==='virus').length>1)k='bact';N.push(k)}
  if(L.includes('virus')&&G.w&&!N.includes('virus')&&run.rng()<.5)N[0]='virus';
  /* من كل الجهات، وعلى دفعتين: لا تكفي زاوية واحدة */const a0=rnd(0,TAU),put_=(t,i)=>{const e=spawn(t),a=a0+i*2.4+rnd(-.3,.3),r=9.2+rnd(0,1.6);e.x=Math.sin(a)*r;e.z=Math.cos(a)*r;keep(e,8.3*AZ);e.hp*=first?1:1.25;e.max=e.hp;return e},h=Math.ceil(n*.6);
- N.forEach((k,i)=>i<h?put_(GINF[k].t,i):0);G.q=N.slice(h);G.qt=4.2*D().tm**.5;G.put=(k,i)=>put_(GINF[k].t,i+h);if(N.includes('virus'))for(let i=0;i<2;i++)put_(run.rng()*2|0,i*1.3+.7);
+ N.forEach((k,i)=>i<h?put_(GINF[k].t,i):0);G.q=N.slice(h);G.qt=(4.2+2.3*dEase())*D().tm**.5;G.put=(k,i)=>put_(GINF[k].t,i+h);if(N.includes('virus'))for(let i=0;i<2;i++)put_(run.rng()*2|0,i*1.3+.7);
  if(G.w===G.W-1&&!first){const e=foes.find(e=>e.t===20||e.t===21)||foes[0];e.elite=1;e.hp*=1.9;e.max=e.hp}
- const H=[...new Set(N)].filter(k=>!SAVE.gs.seen.includes(k));if(H.length){SAVE.gs.seen.push(...H);save();tips(H.map(k=>GINF[k].h))}
+ const H=[...new Set(N)].filter(k=>!SAVE.gs.seen.includes(k));if(H.length){SAVE.gs.seen.push(...H);save();tips(H.map(k=>GINF[k].h))}else if(!SAVE.gs.mk&&!G.w){SAVE.gs.mk=1;save();tips(['من فوقه علامة حمراء يقصد الطبق. ابدأ به.'])}
+ if(G.w&&dEase()){const q=Math.min(G.max-G.hp,12*dEase());if(q>=1){G.hp+=q;num(0,2.8,0,'+'+Math.round(q),'h')}}
  G.w++;if(G.w>1)toast(G.w===G.W?'الموجة الأخيرة!':`الموجة ${G.w}`,1.2);if(G.w===2&&!GB)goodIn()};
 const stepDish=dt=>{const G=goal;G.t+=dt;G.hit-=dt;if(G.hp<=0){dishEnd(false);return}if(G.hp<45&&!G.gd&&!GB){G.gd=1;goodIn(13)}if(G.q&&G.q.length){if((G.qt-=dt)<0||!foes.length){G.q.forEach(G.put);G.q=null;sfx('call',{v:.4,r:1.4})}}else if(!foes.length&&(G.nx-=dt)<0){if(G.w<G.W){G.nx=.9;dishWave()}else{dishEnd(true);return}}dishUI()};
 const dishEnd=win=>{const G=goal,f=Math.round(G.hp),I_={};for(const k in run.ing||{}){const n=(run.ing[k]||0)-(G.i0[k]||0);if(n>0)I_[k]=n}run.dsh={win,f,ing:I_};SAVE.gs.dish++;if(win&&f>=80)SAVE.gs.fresh++;const n=run.gmiss;goalEnd(win,win?WIN_+' الطبق بأمان':'فسد الطبق…');run.gf=0;run.gmiss=n;GB=null;P.para=null};
@@ -125,6 +132,7 @@ const drawHost=e=>{if(GRDY!==1)return;const s=.62*(e.born>0?.5:1),b=trs([e.x-Mat
 const drawGood=g=>{if(GRDY!==1||!g)return;const s=(g.born>0?clamp(1-g.born*1.8,.05,1):1)*1.08,sit=g.s==='sit',fl=g.s==='floor',cw=Math.cos(g.hop),sw_=Math.sin(g.hop)*(fl||sit?0:1),hit=g.hitA>0?g.hitA/.3:0,t=time,G=trs([g.x,(fl?Math.abs(Math.sin(t*8))*.12:Math.abs(cw)*.05)-(sit?.16:0),g.z],[sit?-.35:hit*.2,g.a,sw_*.06],[s,s,s]),B_=pose(RBG.yog,G,[[0,sw_*.10,0],fl?[-2.4,0,-.4]:[sw_*.5,0,-.1],fl?[-2.4,0,.4]:hit?[-1.6,0,.1]:[-sw_*.5,0,.1],[sit?-1.4:-sw_*.9,0,0],[sit?-1.4:sw_*.9,0,0],[-.18-.22*Math.abs(sw_)+Math.sin(t*4)*.08,0,0]]);put(M.g_yog,B_,{k:22});const e=GE_.yog;for(const q of[-1,1])at('ball',B_[0],[e[0]*q,e[1],e[2]],[.02,.08*q,0],[e[3],e[3]*(sit||fl?.15:Math.sin(t*1.2)>.985?.12:1),e[3]*.6],[.16,.05,.02],7,{a:1,sh:0});mark('disc',g.x,g.z,0,[.85,1,.85],[.15,.9,.4],.7)};
 const drawSpoil=()=>{const G=gdish(),t=time;
  if(G&&GRDY===1){const f=clamp(G.hp/G.max,0,1),k=G.hit>0?1+.05*Math.sin(t*50):1;drawDish(0,0,1.28*k,f,.35);mark('disc',0,0,0,[2.05,1,2.05],f>.35?[.35,1.0,.15]:[1.1,.15,.03],.35+(G.hit>0?.5:0));if(f>.4)for(let i=0;i<4;i++){const u=(t*.45+i/4)%1;sprite(Math.sin(i*2.4+t*.7)*.6,1.7+u*1.8,Math.cos(i*2.4+t*.7)*.45,.35+u*.55,[.6,.55,.5],.32*(1-u))}else for(let i=0;i<4;i++){const u=(t*.4+i/4)%1;sprite(Math.sin(i*2.4+t*.9)*.7,1.5+u*1.6,Math.cos(i*2.4+t)*.5,.4+u*.5,[.32,.42,.08],.5*(1-u),19)}}
+ if(G)for(const e of foes)if(toDish(e)){const y=(e.t===20?2.75:2.35)+(e.y||0)+(e.elite?.5:0)+.12*Math.sin(t*7+e.x);at('cone',I,[e.x,y+.66,e.z],[Math.PI,t*2,0],[.46,.66,.46],[.95,.02,.01],0,{g:.10,sh:0})}
  for(const q of zones){const a=Math.min(1,q.t*1.5,(q.L-q.t)*3);
   if(q.k==='fuzz'){gdec(0,q.x,q.z,q.r*(1.25+.05*Math.sin(t*3+q.rot))*Math.min(1,(q.L-q.t)*2.5),a*(q.hp<2?.75:1),q.rot);for(let i=0;i<2;i++){const u=(t*.5+i*.5+q.rot)%1;sprite(q.x+Math.sin(i*3+q.rot)*q.r*.5,.2+u*.7,q.z+Math.cos(i*3+q.rot)*q.r*.5,.10*(1-u)+.03,[.4,.7,.08],.6*(1-u),19)}}
   if(q.k==='pois'){mark('disc',q.x,q.z,0,[q.r,1,q.r],[.9,.6,.03],.30*a);for(let i=0;i<(LITE?4:7);i++){const b=i*2.4+t*.35,r=q.r*(i?.62:0);gspr(6,q.x+Math.sin(b)*r,.55+Math.sin(t*1.7+i*2)*.14,q.z+Math.cos(b)*r,1.0+.15*Math.sin(t*2+i),.62*a)}}

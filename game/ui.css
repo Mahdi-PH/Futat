@@ -384,3 +384,4 @@
 #film.f-go small{animation:fup .4s .16s both}#film.f-go b{animation:fnm .55s cubic-bezier(.15,1.5,.4,1) both}#film.f-go span{animation:fup .45s .30s both}
 @keyframes fnm{0%{opacity:0;transform:scale(1.9);letter-spacing:.12em}60%{opacity:1}100%{opacity:1;transform:none;letter-spacing:0}}@keyframes fup{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 @media(orientation:landscape){#film>div{inset-inline-end:auto;inset-inline-start:0;bottom:15vh;width:52vw}}
+#nums .ar.g{width:36px;height:30px;background:#ff2f1e;animation:arg .7s ease-in-out infinite alternate}@keyframes arg{to{background:#ff9a3c}}
