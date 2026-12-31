@@ -27,7 +27,7 @@ const pjw=(x,y,z)=>VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
 const sw4=new Float32Array(16),hz3=new Float32Array(12);
 PFX=P_=>{const on=mode!=='menu';let n=0,m=0;if(on){const mx=LQ()?2:LITE?3:4;for(let i=SWV.length;i--&&n<mx;){const w=SWV[i];if(w.dl>0||pjw(w.x,w.y,w.z)<1)continue;const u=1-w.l/w.T,r=w.R*(1-(1-u)**2.6),p=pr3(w.x,w.y,w.z),q=pr3(w.x+RT[0]*r,w.y+RT[1]*r,w.z+RT[2]*r);sw4.set([p[0]/W,1-p[1]/H,Math.hypot(q[0]-p[0],q[1]-p[1])/H,w.amp*(FILM&&!FILM.live?.45:1)*(1-u)**1.4*Math.min(1,u*9)],n*4);n++}
   if(!LQ()){const L=[...HZQ,...HZV.map(h=>[h.x+(h.o?h.o.x:0),h.y,h.z+(h.o?h.o.z:0),h.r,h.amp*Math.min(1,(1-h.l/h.T)*6)*Math.min(1,h.l/h.T*2)])].sort((a,b)=>b[4]*b[3]-a[4]*a[3]).slice(0,3);for(const h of L){if(pjw(h[0],h[1],h[2])<1)continue;const p=pr3(h[0],h[1],h[2]),q=pr3(h[0]+RT[0]*h[3],h[1]+RT[1]*h[3],h[2]+RT[2]*h[3]);hz3.set([p[0]/W,1-p[1]/H,Math.hypot(q[0]-p[0],q[1]-p[1])/H,h[4]],m*4);m++}}}HZQ.length=0;
- gl.uniform1i(P_.ns,n);gl.uniform1i(P_.nh,m);if(n)gl.uniform4fv(P_['sw[0]'],sw4);if(m)gl.uniform4fv(P_['hz[0]'],hz3);
+ for(let i=0;i<4;i++)gl.uniform4f(P_['w'+i],sw4[i*4],sw4[i*4+1],sw4[i*4+2],i<n?sw4[i*4+3]:0);for(let i=0;i<3;i++)gl.uniform4f(P_['h'+i],hz3[i*4],hz3[i*4+1],hz3[i*4+2],i<m?hz3[i*4+3]:0);
  const f=on&&FLS&&!INKN?FLS.a*(FLS.t/FLS.T)**1.5:0;gl.uniform4f(P_.fl,...(f?FLS.c:Z),f);let v=on&&VIG?[...VIG.c,VIG.a*Math.min(1,VIG.t/VIG.T*1.6)]:[0,0,0,0];
  if(on&&mode==='play'){const b=P.slowT>0?Math.min(1,P.slowT*2.5)*.42:0;if(b>v[3])v=[.05,.10,.42,b];const r=MD.r*(.16+.07*Math.sin(time*5));if(r>v[3])v=[.55,.05,.01,r]}
  gl.uniform4f(P_.vc,...v);gl.uniform4f(P_.ik,...(on&&IKF&&IKF.t>0?[...IKF.c,.92]:[0,0,0,0]));
