@@ -87,7 +87,7 @@ const xFrac=(t=SAVE.xp.t)=>{const l=lvAt(t);return l>=XPT.max?1:(t-XCUM[l])/(XCU
 /* شريط صغير تحت الصحة */
 let xhT=-1,xhL=0;const xpHud=dt=>{const t=SAVE.xp.t;if(t!==xhT){xhT=t;const l=XL();$('xpb').firstElementChild.style.transform=`scaleX(${xFrac().toFixed(3)})`;if(l!==xhL){xhL=l;$('xpl').textContent=l}if(xAdd>=2){const e=$('xpa');e.textContent='+'+Math.round(xAdd);e.classList.add('on')}}if(xHud>0&&(xHud-=dt)<=0){xAdd=0;$('xpa').classList.remove('on')}};
 const xChip=n=>{const e=$('xpt');e.innerHTML=`<img src="ui/x-star.webp" alt=""><b dir="ltr">+${Math.round(n)}</b>`;e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(xChip.t);xChip.t=setTimeout(()=>e.hidden=true,1900)};
-const lvlUI=()=>{const l=XL(),n=picks(),e=$('lvlb');e.innerHTML=`<img src="ui/xb-${rankOf(l)}.webp" alt=""><b>${l}</b><i><u style="width:${xFrac()*100}%"></u></i>${n?`<em>${n}</em>`:''}`;e.setAttribute('aria-label',`دفتر الطاهي: المستوى ${l}، ${RANK[rankOf(l)]}${n?`، ${n} بطاقات لم تخترها`:''}`)};
+const lvlUI=()=>{const l=XL(),n=picks(),e=$('lvlb');e.innerHTML=`<img src="ui/xb-${rankOf(l)}.webp" alt=""><b>${l}</b><span><s>المستوى ${l}</s><i><u style="width:${xFrac()*100}%"></u></i></span>${n?`<em>${n}</em>`:''}`;e.setAttribute('aria-label',`دفتر الطاهي: المستوى ${l}، ${RANK[rankOf(l)]}${n?`، ${n} بطاقات لم تخترها`:''}`)};
 /* ---------- شاشة الدفتر ---------- */
 const XBX=[252,430,605.5,782],XBY=[702.5,791,878,967,1057];let xRst=0;
 const xbkUI=()=>{const X=SAVE.xp,l=XL(),n=picks(),r=rankOf(l),mx=l>=XPT.max;
