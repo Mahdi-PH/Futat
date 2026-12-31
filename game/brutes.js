@@ -134,8 +134,8 @@ const bkNeed=(b,s)=>{const d=dist(b,P),sc=b.sc;return s==='roll'||s==='side'?fai
 const bkReach=(x,z,a)=>{/* المسافة إلى الحافة في اتجاه a */const R=8.2*AZ,sn=Math.sin(a),cs=Math.cos(a),q=x*sn+z*cs;return Math.max(1,-q+Math.sqrt(Math.max(0,q*q+R*R-x*x-z*z)))};
 /* السرقة: التعويذة تُقفل عندك، ويستعملها هو. ضرب ذيله أو إتعابه يعيدها */
 const stealIt=b=>{const L=P.sp.filter(s=>!s.stl);if(!L.length){const n=Math.min(run.coin||0,8);if(n)coin(-n);b.crm=n;num(P.x,2.9,P.z,n?`-${n} فتات`:'لا شيء!','p');b.stT=stat.t+16;return}
- const s=L[Math.random()*L.length|0];s.stl=1;b.stl=s;b.sg=0;b.se=stat.t+15;b.cpS=stat.t+1.6;stat.stl=(stat.stl||0)+1;num(P.x,3,P.z,'سرق '+SPELLS[s.id].n+'!','p');toast('سرق تعويذتك! اضرب ذيله',2);sfx('gulp',{x:b.x,r:1.3});buzz(60);burst(P.x,1.4,P.z,SPELLS[s.id].c,16,5);ui();drawSpells()};
-const giveBack=(b,why)=>{const s=b&&b.stl;if(!s)return;b.stl=null;s.stl=0;s.cd=why?0:Math.min(s.cd,1);b.stT=stat.t+(b.ph>2?11:14);if(why){toast('عادت تعويذتك!',1.4);sfx('reward',{v:.6});sfx('yelp',{x:b.x,r:1.5,v:.5});fx.push({k:'arcT',a:{x:b.x,z:b.z},b:{x:P.x,z:P.z},t:.25});burst(b.x,1.8,b.z,SPELLS[s.id].c,20,6);burst(P.x,1.4,P.z,SPELLS[s.id].c,10,4)}drawSpells()};
+ const s=L[Math.random()*L.length|0];s.stl=1;b.stl=s;b.sg=0;b.se=stat.t+15;b.cpS=stat.t+1.6;stat.stl=(stat.stl||0)+1;num(P.x,3,P.z,'سرق '+SPELLS[s.id].n+'!','p');toast('سرق تعويذتك! اضرب ذيله',2);sfx('gulp',{x:b.x,r:1.3});b.bk==='coon'&&sfx('coon_lol',{x:b.x,w:.15});buzz(60);burst(P.x,1.4,P.z,SPELLS[s.id].c,16,5);ui();drawSpells()};
+const giveBack=(b,why)=>{const s=b&&b.stl;if(!s)return;b.stl=null;s.stl=0;s.cd=why?0:Math.min(s.cd,1);b.stT=stat.t+(b.ph>2?11:14);if(why){toast('عادت تعويذتك!',1.4);sfx('reward',{v:.6});vx(b,'hurt',{v:.8});fx.push({k:'arcT',a:{x:b.x,z:b.z},b:{x:P.x,z:P.z},t:.25});burst(b.x,1.8,b.z,SPELLS[s.id].c,20,6);burst(P.x,1.4,P.z,SPELLS[s.id].c,10,4)}drawSpells()};
 /* أثر الضربة بحسب الوحش: يُستدعى من hitBeast */
 const bkTake=(m,d,front,spell)=>{const b=B;if(b.bk==='crab'){if(b.s==='flip')return m*1.6;if(!front){m*=.6;if(stat.t>(b.shT||0)){b.shT=stat.t+5;num(b.x,3.1*b.sc,b.z,'درعه صلب','w')}}}
  if(b.bk==='coon'&&b.stl){const tail=!front;b.sg+=d*m*(tail?2.6:1);if(tail&&!spell)burst(b.x-Math.sin(b.a)*1.6*b.sc,1.6*b.sc,b.z-Math.cos(b.a)*1.6*b.sc,[.55,.45,.52],6,3);if(b.sg>b.max*.055)giveBack(b,1)}return m};
@@ -146,7 +146,7 @@ const bkMove=(b,dt,d,sp,to,sc)=>{const g=(vx,vz,v,k)=>{b.mv=1;b.x+=vx*v*dt;b.z+=
   b.a=turn(b.a,to,dt*3.4);if(d>2.5*sc)g(Math.sin(b.a),Math.cos(b.a),(d>6?4.4:3.0)*sp,d>6?3.6:2.8);return}
  b.a=turn(b.a,to,dt*2.6);b.sw_=(b.sw_||0)-dt;if(b.sw_<=0){b.sw_=rnd(1.4,2.6);b.sd_=Math.random()<.5?1:-1}const k=d>5?.95:d>2.9*sc?1.25:1.57,a=to+k*b.sd_;if(Math.hypot(b.x+Math.sin(a),b.z+Math.cos(a))>7.6*AZ)b.sd_*=-1;g(Math.sin(a),Math.cos(a),2.75*sp,5.2)};
 const bkEnd=(b,st,tm)=>{b.s='walk';b.go=false;b.miss=0;const chain=Math.random()<(b.ph>2?.46:b.ph>1?.32:.12)+D().ch;b.t=rgChain(b,chain?.42:(1.2-st*.08)*(.5+tm*.5)*(mix('coffee','lemon')?.72:1)*[1,.88,.66][b.ph-1])};
-const bkStun=(b,t,m)=>{b.s='stun';b.go=false;b.t=t;b.rb=0;shake=.5;slam_(b.x,b.z,2.6*b.sc);toast(m||'داخ!',.9);sfx('stomp',{x:b.x});sfx('dizzy',{x:b.x,w:.15});buzz(50)};
+const bkStun=(b,t,m)=>{b.s='stun';b.go=false;b.t=t;b.rb=0;shake=.5;slam_(b.x,b.z,2.6*b.sc);toast(m||'داخ!',.9);sfx('stomp',{x:b.x});sfx('dizzy',{x:b.x,w:.15});vx(b,'hurt',{w:.1});buzz(50)};
 const bkStep=(b,dt,d,to,tm,sc,st)=>{const s=b.s,R=[.8,.03,.02],sn=Math.sin,cs=Math.cos;
  if(s==='flip'){b.t-=0;if(b.t<=0){b.s='walk';b.t=.7;b.open=0;burst(b.x,.3,b.z,[.9,.85,.8],16,5);sfx('stomp',{x:b.x,r:1.2});if(b.ph>1)ripple(b.x,b.z,10,6)}return}
  if(!b.go){const g=1-b.t/b.tt;
@@ -166,7 +166,7 @@ const bkStep=(b,dt,d,to,tm,sc,st)=>{const s=b.s,R=[.8,.03,.02],sn=Math.sin,cs=Ma
  if(s==='roll'){if(go(12.6,1.45,17)){shake=.35;slam_(b.x,b.z,2*sc);sfx('stomp',{x:b.x,r:1.3});if((b.rb=(b.rb||0)+1)<(b.ph>2?3:b.ph>1?2:1)){b.go=false;b.lk=bkNeed(b,'roll');b.t=b.tt=b.lk+.16;b.a=ang(b,P)}else bkStun(b,1.75)}return}
  if(s==='steal'){const h=dist(b,P)<1.45*sc;if(h&&!b.hit_&&P.inv<=0){b.hit_=1;hurt(6);stealIt(b);bkEnd(b,st,tm);b.t=1.4;return}if(h&&P.dw>0)perfect();b.x+=sn(b.da)*13.5*dt;b.z+=cs(b.da)*13.5*dt;b.walk+=dt*16;b.mv=1;const e=keep(b,8.2*AZ);if(e||b.t<=0){b.stT=stat.t+7;bkStun(b,1.35,e?'داخ!':'تعثّر!')}return}
  if(s==='side'){const e=go(13.2,1.75,17);if(b.ph>2&&(b.ft_-=dt)<=0){b.ft_=.13;zones.push({k:'fireZ',x:b.x,z:b.z,r:1.15,t:2.4})}else if((b.fu=(b.fu||0)-dt)<=0){b.fu=.07;dust(b.x,b.z,1.1,undefined,4)}
-  if(e){b.s='flip';b.go=false;b.sc2=0;b.t=(b.ph>2?3.0:3.6);b.rb=0;shake=.7;stop=.05;slam_(b.x,b.z,3*sc);toast('انقلب! اضرب بطنه',1.6);sfx('stomp',{x:b.x});sfx('boom',{v:.5});sfx('dizzy',{x:b.x,w:.15});sfx('yelp',{x:b.x,r:.9,v:.6});buzz(70);const a=Math.atan2(-b.x,-b.z);b.x+=sn(a)*1.6;b.z+=cs(a)*1.6;b.a=a;stat.flp=(stat.flp||0)+1}
+  if(e){b.s='flip';b.go=false;b.sc2=0;b.t=(b.ph>2?3.0:3.6);b.rb=0;shake=.7;stop=.05;slam_(b.x,b.z,3*sc);toast('انقلب! اضرب بطنه',1.6);sfx('stomp',{x:b.x});sfx('boom',{v:.5});sfx('dizzy',{x:b.x,w:.2});vx(b,'hurt',{r:.9,w:.08});buzz(70);const a=Math.atan2(-b.x,-b.z);b.x+=sn(a)*1.6;b.z+=cs(a)*1.6;b.a=a;stat.flp=(stat.flp||0)+1}
   else if(b.L<=0||b.t<=0){if(b.ph>1&&!b.rb){b.rb=1;b.go=false;b.da=undefined;b.lk=bkNeed(b,'side');b.t=b.tt=b.lk+.22}else{b.rb=0;bkEnd(b,st,tm)}}return}
  if(b.t<=0)bkEnd(b,st,tm)};
 /* الراكون يستعمل ما سرقه منك بالضبط */

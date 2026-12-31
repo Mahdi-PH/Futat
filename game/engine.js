@@ -290,7 +290,7 @@ const emit=(P,d,full)=>{if(full)P=useV(d.k);if(d.B.length===1)gl.uniformMatrix4f
  const lo=d.m.lv&&(!full||(LOD&&!(d.m.hd&&Q>.7)));gl.bindVertexArray(lo?d.m.lv:d.m.v);if(full)TRI+=lo?d.m.ln/3:d.m.n/3;d.m.ix?gl.drawElements(gl.TRIANGLES,lo?d.m.ln:d.m.n,gl.UNSIGNED_INT,0):gl.drawArrays(gl.TRIANGLES,0,d.m.n);if(full&&d.gl!==undefined)gl.vertexAttrib4f(3,1,.35,0,0)};
 const tex=(P,n,u,t)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P[n],u)};
 const pass=(P,to,src,set)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:cv.width,to?to.h:cv.height);gl.useProgram(P.p);if(src)tex(P,'t',0,src.t);set&&set(P);gl.drawArrays(gl.TRIANGLES,0,3)};
-let TRI=0;let LD=[0,1,0];const render=(cx=0,cz=0)=>{TRI=0;if(dirty){fit();dirty=false}
+let TRI=0,VXD=null;let LD=[0,1,0];const render=(cx=0,cz=0)=>{TRI=0;if(dirty){fit();dirty=false}
  const l=Math.hypot(...env.ld),ld=env.ld.map(v=>v/l),R=tight,V=look([cx+ld[0]*40,ld[1]*40,cz+ld[2]*40],[cx,0,cz]);LM=mul(new Float32Array([1/R,0,0,0,0,1/R,0,0,0,0,-1/35,0,0,0,-40/35,1]),V);
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SR,SR);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(dep.p);gl.uniformMatrix4fv(dep.V,false,LM);gl.uniformMatrix4fv(dep.L,false,LM);for(const d of list)if(d.sh)emit(dep,d,false);
  gl.bindFramebuffer(gl.FRAMEBUFFER,FB.m);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
@@ -298,7 +298,7 @@ let TRI=0;let LD=[0,1,0];const render=(cx=0,cz=0)=>{TRI=0;if(dirty){fit();dirty=
  for(const d of list)emit(null,d,true);
  /* الخلفية بعد المجسمات: لا تُحسب إلا للبكسلات الظاهرة */ gl.depthFunc(gl.LEQUAL);gl.bindVertexArray(null);gl.useProgram(bg.p);curP=null;gl.uniform3fv(bg.A,env.fg);gl.uniform3fv(bg.B2,env.hi);gl.uniform1f(bg.as,W/H);gl.uniform1f(bg.ba,SZ?0:1);gl.uniform1f(bg.T,time);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);for(const d of flat)emit(null,d,true);spFill();spDraw(0);for(const d of spr)if(d.k===28||d.k===31)emit(null,d,true);
- gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);spDraw(1);spDraw(2);for(const d of spr)if(d.k===36||d.k===37)emit(null,d,true);gl.disable(gl.BLEND);gl.depthMask(true);
+ gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);spDraw(1);spDraw(2);for(const d of spr)if(d.k===36||d.k===37)emit(null,d,true);VXD&&VXD();gl.disable(gl.BLEND);gl.depthMask(true);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,FB.s.f);gl.blitFramebuffer(0,0,cv.width,cv.height,0,0,cv.width,cv.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
  if(!LITE){pass(dwn,FB.a,FB.s,P=>gl.uniform1i(P.m,0));pass(blr,FB.b,FB.a,P=>gl.uniform2f(P.d,1,0));pass(blr,FB.a,FB.b,P=>gl.uniform2f(P.d,0,1))}
