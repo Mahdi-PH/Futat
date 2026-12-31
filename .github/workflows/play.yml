@@ -1,0 +1,35 @@
+name: Play test
+on:
+  push:
+    branches: [main]
+    paths: ['tools/play.sh', '.github/workflows/play.yml']
+permissions:
+  contents: write
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { v: ['12', '13'] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          yes | sdkmanager --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd -n p -k "system-images;android-34;google_apis;x86_64" -d pixel_5 >/dev/null
+          (emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >/tmp/emu.log 2>&1 &)
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emu.log; exit 1; }
+          sleep 15; adb shell svc wifi disable; adb shell svc data disable
+          git fetch -q --depth 1 origin phone-apk && git show FETCH_HEAD:v${{ matrix.v }}.apk > /tmp/a.apk
+          tools/play.sh /tmp/a.apk /tmp/shots
+      - name: Shots
+        if: always()
+        run: |
+          cd /tmp/shots
+          git init -q -b play-shots-${{ matrix.v }} && git add -A && git -c user.name=futat-build -c user.email=futat-build@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" play-shots-${{ matrix.v }}
