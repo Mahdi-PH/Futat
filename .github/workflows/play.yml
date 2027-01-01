@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { v: ['25'] }
+      matrix: { v: ['26'] }
     steps:
       - uses: actions/checkout@v4
       - name: Phone
@@ -33,4 +33,4 @@ jobs:
           cd /tmp/shots
           git init -q -b play-shots-${{ matrix.v }} && git add -A && git -c user.name=futat-build -c user.email=futat-build@users.noreply.github.com commit -qm shots
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" play-shots-${{ matrix.v }}
-# try 25-2
+# try 26-1
