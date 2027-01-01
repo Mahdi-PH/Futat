@@ -11,8 +11,10 @@ const tkUI=()=>{const n=tix();for(const e of document.querySelectorAll('.tkn')){
  $('s-menu').querySelector('.tkn').hidden=!obOn('cafe');const b=$('tkb'),o=tixOn();b.classList.toggle('lk',!o);b.innerHTML=o?`${SPN}<span>شباك التذاكر</span>${SAVE.tkn.see?'':'<em>جديد</em>'}`:`<img src="ui/lock.webp" alt=""><span>شباك التذاكر ينفتح بعد ${TKT.need} ضيوف</span>`};
 const tixNo=()=>{const t=`شباك التذاكر ينفتح حين يجلس ${TKT.need} ضيوف. جلس ${seated()}.`;if(cur==='menu'){go('cafe');return}sfx('no',{v:.6});tPopT(t)};
 document.addEventListener('click',e=>{if(!e.target.closest('[data-tk]'))return;wake();if(tixOn())sfx('tap');go('tix')});
+/* ما تفعله التذكرة الآن */
+const tUse=()=>chairs()<13?'كل تذكرة تفتح كرسيًا على المائدة الكبرى.':'كراسيك كاملة، فاحفظ تذاكرك للمائدة التالية.';
 /* سطر شاشة النهاية */
-const tLine=n=>{const h=n.startsWith('½1|'),j=n.startsWith('½2|'),w=h||j?n.slice(3):n;return`<div><div class="sq sp_"><img class="tki" src="ui/${h?'tk-l':'tk'}.webp" alt=""></div><p><strong>${h?`نصف تذكرة: ${w}`:j?'التصق النصفان: تذكرة ذهبية':`تذكرة ذهبية: ${w}`}</strong><br>${h?'نصف آخر، وتصير تذكرة كاملة.':'تفتح بها كرسيًا على المائدة الكبرى.'}</p></div>`};
+const tLine=n=>{const h=n.startsWith('½1|'),j=n.startsWith('½2|'),w=h||j?n.slice(3):n;return`<div><div class="sq sp_"><img class="tki" src="ui/${h?'tk-l':'tk'}.webp" alt=""></div><p><strong>${h?`نصف تذكرة: ${w}`:j?'التصق النصفان: تذكرة ذهبية':`تذكرة ذهبية: ${w}`}</strong><br>${h?'نصف آخر، وتصير تذكرة كاملة.':chairs()<13?'تفتح بها كرسيًا على المائدة الكبرى.':'كراسيك كاملة. احفظها للمائدة التالية.'}</p></div>`};
 /* ---------- لافتة صغيرة: نصف، أو نصفان يلتصقان ---------- */
 const tPopS=(h,t)=>{const e=$('tkp');e.innerHTML=h;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tPopS.t);tPopS.t=setTimeout(()=>e.hidden=true,t)};
 const tPopT=t=>tPopS(`<p>${t}</p>`,2600);

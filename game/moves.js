@@ -10,7 +10,7 @@ const beamL=(x,z,a,L,w,t,d,o={})=>{t=Math.max(t,fairT(w+.2));zones.push({k:'line
 const ZH={
  bomb:q=>{if(dist(q,P)<q.r)hurt(q.d);burst(q.x,.4,q.z,q.bc||[.9,.6,.3],q.r>1.6?16:9,5);sfx(q.sf||'plop',{x:q.x,v:.8});if(q.r>1.6){shake=Math.max(shake,.25);slam_(q.x,q.z,q.r)}else if(!LITE||Math.random()<.5)crack(q.x,q.z,q.r*.9,2.5);{const c=(q.bc||[.9,.6,.3]).map(v=>v*1.8+.15);vWave(q.x,q.z,q.r*1.35,c,.38,.9);vStar(q.x,.6,q.z,q.r*.8,c,.13);vSpark(q.x,.4,q.z,7,c,8,{up:.9})}if(q.end)q.end(q)},
  line:q=>{if(inLine(q,P,q.w))hurt(q.d);shake=Math.max(shake,.25);for(let i=0;i<7;i++){const u=i/6*q.L;burst(q.x+Math.sin(q.a)*u,.3,q.z+Math.cos(q.a)*u,q.bc||[.9,.6,.3],3,3)}sfx(q.sf||'slam',{x:q.x,v:.8});if(q.end)q.end(q)}};
-const stepZones=(dt,ed)=>{P.gas=Math.max(0,(P.gas||0)-dt);P.chill=Math.max(0,(P.chill||0)-dt);for(const q of zones){
+const stepZones=(dt,ed)=>{P.gas=Math.max(0,(P.gas||0)-dt);P.chill=Math.max(0,(P.chill||0)-dt);for(const q of zones){HSR=q;
   if(q.k==='ring'){q.r+=q.v*ed;q.t-=ed-dt;if(Math.abs(dist(q,P)-q.r)<.5&&P.dash<=0)hurt(q.d)}
   if(q.k==='gas'){q.t-=0;if(dist(q,P)<q.r){P.gas=.4;if((q.tk=(q.tk||0)-dt)<=0){q.tk=1;hurt(5)}}}
   if(q.k==='fireZ'){if(dist(q,P)<q.r&&!rel('mitt'))hurt(8);if(Math.random()<(LITE?.18:.32))vFire(q.x,.1,q.z,1,{r:q.r*.8,s:.33,s1:.22,up:1.8,v:.3,l:.5})}}};

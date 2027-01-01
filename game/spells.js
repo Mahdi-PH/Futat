@@ -8,7 +8,7 @@ const SPELLS={
  storm:{n:'إعصار البهارات',ty:'تحكم',cd:10,c:[.92,.5,.24],d:'دوامة تسحبهم إلى الهاون، ثم تطحنهم.'},
  salt:{n:'ساعة الملح',ty:'تحكم',cd:16,c:[.78,.8,1],d:'اقلب الساعة: يبطؤ الجميع إلا أنت، أربع ثوانٍ ونصفًا.'},
  lid:{n:'غطاء القدر',ty:'دفاع',cd:12,c:[.95,.6,.32],d:'اختبئ تحت الغطاء: يمتص 45 ضررًا لسبع ثوانٍ.'},
- broth:{n:'مرق الشفاء',ty:'دفاع',cd:22,c:[.45,.85,.35],d:'وصفة الجدات: 30 من صحتك خلال ثلاث ثوانٍ.'},
+ broth:{n:'مرق الشفاء',ty:'دفاع',cd:22,c:[.45,.85,.35],get d(){return`وصفة الجدات: ${hN(30)} من صحتك خلال ثلاث ثوانٍ.`}},
  steam:{n:'خطوة البخار',ty:'دفاع',cd:6,c:[.8,.88,.95],d:'تتبخر وتظهر أمامك، ويلسع البخار من بقي خلفك.'},
  knives:{n:'سكاكين دوّارة',ty:'استدعاء',cd:12,c:[.75,.82,.92],d:'أربع سكاكين تحرسك، وتدور حولك ست ثوانٍ.'},
  ally:{n:'حليف العجين',ty:'استدعاء',cd:18,c:[.98,.74,.42],d:'اعجن صديقًا: يقاتل معك 14 ثانية.'}};
@@ -35,7 +35,7 @@ const cast=(i,dir)=>{const s=P.sp&&P.sp[i];if(mode!=='play'||!s)return;if(s.stl)
  if(T&&['ice','storm'].includes(id)===false&&id!=='steam')shake=Math.max(shake,.08);xCast(s)};
 const stepSpells=dt=>{const p=P;for(const s of p.sp){const q=dt*coldK()*(HEAT(2)?.14:.32)*(run.mod==='spell'?2.6:1);if(s.cd>0&&s.cd<=q)sfx('ready');s.cd-=q}
  if(opt.auto&&phase!=='choose')p.sp.forEach((s,i)=>{if(s.cd<=-.4&&(s.id==='broth'?p.hp<p.max*.6:s.id==='lid'?near(p,5).length:s.id==='steam'?false:near(p,s.id==='ice'?4:7).length))cast(i)});
- if((p.armT-=dt)<=0)p.arm=0;if(p.arm<=0)p.volt=0;if(p.volt&&(p.vk=(p.vk||0)-dt)<=0){p.vk=.6;const L=near(p,2.6);for(const t of L)strike(t,9,p,'lid',true);if(L.length)sfx('bolt',{v:.25,r:1.8})}if(p.regen>0){p.regen-=dt;heal(p.rg*dt,true);p.hn=(p.hn||0)+p.rg*dt;if(p.hn>=10){p.hn-=10;num(p.x,2.6,p.z,'+10','h')}}
+ if((p.armT-=dt)<=0)p.arm=0;if(p.arm<=0)p.volt=0;if(p.volt&&(p.vk=(p.vk||0)-dt)<=0){p.vk=.6;const L=near(p,2.6);for(const t of L)strike(t,9,p,'lid',true);if(L.length)sfx('bolt',{v:.25,r:1.8})}if(p.regen>0){p.regen-=dt;p.hn=(p.hn||0)+heal(p.rg*dt,true);if(p.hn>=10){p.hn-=10;num(p.x,2.6,p.z,'+10','h')}}
  if(p.beam>0){p.beam-=dt;const T=near(p,11)[0];if(T&&!p.bl)p.a=turn(p.a,ang(p,T),dt*4);if((p.bt-=dt)<=0){p.bt=.13;const sn=Math.sin(p.a),cs=Math.cos(p.a);for(const t of targets()){const dx=t.x-p.x,dz=t.z-p.z,u=dx*sn+dz*cs,w=Math.abs(dx*cs-dz*sn);if(u>0&&u<11&&w<(t===B?1.5*B.sc:.95))strike(t,7.5*p.bm,p,'beam',true)}}}
  if(p.orb>0){p.orb-=dt;const on=p.on||4;for(let j=0;j<on;j++){const a=p.orb*4.6+j*TAU/on,q={x:p.x+Math.sin(a)*2.3,z:p.z+Math.cos(a)*2.3};for(const t of near(q,.85)){if((p.oh.get(t)||0)<stat.t){p.oh.set(t,stat.t+.4);{strike(t,8.5*p.om*(p.ohot?1.7:1),p,'knives');if(p.ohot)t.burn=3}}}}}
  for(const f of fx){

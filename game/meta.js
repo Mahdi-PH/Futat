@@ -43,9 +43,10 @@ const today=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*10
 const shuf=(a,r=run.rng)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let run={kind:'normal',rng:Math.random,load:null,diff:null};
 const dayRun=()=>{const r=rngOf(today());return{kind:'daily',rng:r,mod:dayMod(),end:2,load:shuf(Object.keys(SPELLS),r).slice(0,3),diff:'mid'}};
-const dayDone=win=>{const t=today(),d=SAVE.day&&SAVE.day.d===t?SAVE.day:{d:t,best:0,n:0};if(win&&!d.best){(run.sps??=[]).push(tHalf()+'وليمة اليوم');const y=new Date;y.setDate(y.getDate()-1);const yd=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();SAVE.streak=SAVE.last===yd?SAVE.streak+1:1;SAVE.last=t}d.n++;if(win)d.best=d.best?Math.min(d.best,stat.t):stat.t;SAVE.day=d};
+const dayDone=win=>{const t=today(),d=SAVE.day&&SAVE.day.d===t?SAVE.day:{d:t,best:0,n:0};if(win&&!d.best){(run.sps??=[]).push(tHalf()+'وليمة اليوم');}d.n++;if(win)d.best=d.best?Math.min(d.best,stat.t):stat.t;SAVE.day=d};
 
 /* ---------- رمز الوحش ---------- */
 const LET={chili:'C',mint:'M',nut:'N',coffee:'K',lemon:'L',raisin:'R',honey:'H'},CH='ABDEFGHJKLMNPQRSTUVWXYZ';
-const code=(parts,lv=2)=>{const s=Object.keys(LET).filter(k=>parts.includes(k)).map(k=>LET[k]).join('')+lv;let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%CH.length;return'FT-'+s+CH[h]};
-const decode=t=>{const m=/^FT-?([CMNKLRH]*)([1-3])([A-Z])$/.exec(t.trim().toUpperCase().replace(/\s/g,''));if(!m)return null;const parts=[...m[1]].map(c=>Object.keys(LET).find(k=>LET[k]===c)),q={parts:[...new Set(parts)],lv:+m[2]};return code(q.parts,q.lv).slice(-1)===m[3]?q:null};
+/* حرف النوع قبل الرقم: W راكون، S سلطعون. الرموز القديمة بلا حرف تبقى صالحة */const BKL={coon:'W',crab:'S'};
+const code=(parts,lv=2,bk)=>{const s=Object.keys(LET).filter(k=>parts.includes(k)).map(k=>LET[k]).join('')+(BKL[bk]||'')+lv;let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%CH.length;return'FT-'+s+CH[h]};
+const decode=t=>{const m=/^FT-?([CMNKLRH]*)([WS]?)([1-3])([A-Z])$/.exec(t.trim().toUpperCase().replace(/\s/g,''));if(!m)return null;const parts=[...m[1]].map(c=>Object.keys(LET).find(k=>LET[k]===c)),q={parts:[...new Set(parts)],lv:+m[3],bk:{W:'coon',S:'crab'}[m[2]]||null};return code(q.parts,q.lv,q.bk).slice(-1)===m[4]?q:null};

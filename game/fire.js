@@ -31,7 +31,7 @@ const flImg=l=>l>5?3:l>2?2:1,dayW=n=>n===1?'يومًا واحدًا':n===2?'يو
 /* لهب الموقد يكبر مع الدرجة: [العرض، الارتفاع] بوحدة اللوحة */
 const flSz=l=>{const k=flImg(l),w=k===1?92+l*22:k===2?150+(l-3)*32:290+(l-6)*50;return[w,w*[1.284,1.154,.873][k-1]]};
 let fgot=null;
-const hearthUI=()=>{const l=FI.lv,e=$('fireb');e.setAttribute('aria-label',`نار المطبخ، الدرجة ${l} من ${FIR.max}`);e.innerHTML=`${l?`<img src="ui/fl-${flImg(l)}.webp" alt="" style="width:${46+l*6}%">`:'<img class="off" src="ui/co-0.webp" alt="">'}<b>${l?`النار ${l} من ${FIR.max}`:FI.last===null?'أشعل النار':'الموقد بارد'}</b>${giftOk()?'<i></i>':''}`;
+const hearthUI=()=>{const l=FI.lv,e=$('fireb');e.setAttribute('aria-label',`نار المطبخ، الدرجة ${l} من ${FIR.max}`);e.innerHTML=`${l?`<img src="ui/fl-${flImg(l)}.webp" alt="" style="width:${46+l*6}%">`:'<img class="off" src="ui/co-0.webp" alt="">'}<b>${l?`النار ${l} من ${FIR.max}`:FI.last===null?'نار المطبخ':'الموقد بارد'}</b>${giftOk()?'<i></i>':''}`;
  const c=FI.card,d=$('fcard');d.hidden=!c;if(!c)return;const [t,x]=!c.gap?['الغطاء حفظ نارك',`غبت ${dayW(c.used)}، ولم تنزل النار درجة. ${c.left?c.left===1?'بقي لك غطاء واحد.':'بقي لك غطاءان.':'لم يبقَ لك غطاء.'}`]:c.gap===1?[c.lv0?'خفتت النار قليلًا':'اشتاق إليك الموقد',c.lv0?`نزلت من ${c.lv0} إلى ${c.lv}. جولة واحدة وتعود.`:'جولة واحدة وتشتعل النار من جديد.']:c.gap===2?[c.lv0?'النار تكاد تنام':'اشتاق إليك الموقد',`${c.lv0?`نزلت من ${c.lv0} إلى ${c.lv}${c.wilt?`، وذبل ${ingW(c.wilt)}`:''}. `:c.wilt?`ذبل ${ingW(c.wilt)}. `:''}القدر ينتظرك.`]:['انطفأ الموقد',`يدك باردة: صحتك أقل بـ10%${c.wilt?`، وذبل ${ingW(c.wilt)}`:''}. اهزم وحشًا واحدًا تدفأ.`];
  $('fct').textContent=t;$('fcx').textContent=x};
 const ingW=n=>n===1?'مكوّن واحد':n===2?'مكوّنان':n<11?n+' مكونات':n+' مكوّنًا';

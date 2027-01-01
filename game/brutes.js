@@ -78,9 +78,9 @@ const BJ=[
 let BRDY=0,BLOAD=null;
 const bruteLoad=()=>BLOAD??=(async()=>{try{const L=await unpackMeshes('brutes.json');if(!L)throw 0;for(const[,f]of BJ){await calmT();READY=L;f();READY=null;await nap()}BRDY=1;mainV(33).begin();mainV(34).begin()}catch(e){READY=null;BRDY=-1;BLOAD=null;console.warn('brutes',e)}})();
 /* البيانات */
-const BKN={coon:{n:'الراكون اللص',s:'الراكون',in:'سرق كل ما أطعمته للوحش!',t:'خفيف اليد. لا تدع عينك تفارق تعويذاتك.',up:['ما زال جائعًا','الآن يسرق بجد'],win:'تلاشى الراكون',c:[.45,.45,.85],pet:'خطّاف',tm:'الذي سرقك صار يسرق لك'},
+const BKN={coon:{n:'الراكون اللص',s:'الراكون',in:'سرق كل ما أطعمته للوحش!',t:'خفيف اليد. لا تدع عينك تفارق تعويذاتك.',up:['لم يكتفِ بعد','الآن يسرق بجد'],win:'تلاشى الراكون',c:[.45,.45,.85],pet:'خطّاف',tm:'الذي سرقك صار يسرق لك'},
  crab:{n:'السلطعون الغاضب',s:'السلطعون',in:'جاء من قدر يغلي',t:'درعه صلب، وبطنه لا. اجعله يصطدم بالحافة.',up:['سخن درعه','احمرّ من الغضب!'],win:'تلاشى السلطعون',c:[.15,.62,.72],pet:'كمّاش',tm:'كماشته الكبيرة صارت معك'}};
-const bkOf=st=>run.kind==='last'||run.kind==='duel'?null:run.kind==='gold'?run.gk||null:run.bc?run.bc==='big'?null:run.bc:st===1?'coon':st===3?'crab':null;
+const bkOf=st=>run.kind==='last'?null:run.kind==='duel'?run.foe?.bk||null:run.kind==='gold'?run.gk||null:run.bc?run.bc==='big'?null:run.bc:st===1?'coon':st===3?'crab':null;
 const bName=b=>b&&b===B&&run.kind==='gold'?'الوحش الذهبي':b&&b.bk?BKN[b.bk].n:'الوحش الجائع';
 
 /* ---------- الرسم ---------- */
@@ -124,7 +124,9 @@ const drawCrab=(b,dt)=>{const v=b.v??={},w=b.walk,t=time,S=b.ps||b.s,go=b.ps?!!b
 /* ---------- القتال ---------- */
 /* حركات خاصة بهما. البقية (أطعمة الوحش وتقليد التعويذات) مشتركة في beast.js */
 const BKS={claw2:0,plate:1,roll:1,steal:1,slam:1,side:1,flip:1,bub:1},BKT={plate:.62,roll:.70,steal:.62,slam:.78,side:.85,bub:.62};
-const bkFood=(b,d,FR)=>{const o=[];if(bHas('chili')&&d<FR)o.push('fire','fire');if(bHas('mint'))o.push('ice');if(bHas('coffee')&&d>3&&b.bk==='coon')o.push('rush');if(bHas('lemon'))o.push('bolt');if(bHas('raisin')&&foes.length<2)o.push('call');return o};
+const bkFood=(b,d,FR)=>{const o=[];if(bHas('chili')&&d<FR)o.push('fire','fire');if(bHas('mint'))o.push('ice');if(bHas('coffee')&&d>3&&b.bk==='coon')o.push('rush');if(bHas('coffee')&&b.bk==='crab')o.push('side','side');if(bHas('lemon'))o.push('bolt');if(bHas('raisin')&&foes.length<2)o.push('call');return o};
+/* القهوة تجعل اندفاعته الجانبية أسرع وأبعد، والعسل معها يبطئها بالثلث */
+const sideV=()=>bHas('coffee')?mix('coffee','honey')?11:16.5:13.2,sideL=()=>bHas('coffee')?15.5:12.5;
 const bkPick=(b,d,FR)=>{const ph=b.ph,sc=b.sc,o=bkFood(b,d,FR),big=Math.max(1.75,b.bk==='crab'?2:0);
  if(b.bk==='coon'){if(!b.stl&&stat.t>(b.stT||0)&&d>2.2)return'steal';if(b.stl)o.push('copyS','copyS','copyS');if(d<3.9*sc)o.push('claw','claw','bite');else o.push('plate','plate','roll');o.push('plate','roll');if(ph>2)o.push('roll')}
  else{if(d<5.4*sc)o.push('slam','slam');if(d<3.6*sc)o.push('claw','claw');o.push('side','side','bub');if(d>5)o.push('side','bub');if(ph>2)o.push('side')}
@@ -154,19 +156,19 @@ const bkStep=(b,dt,d,to,tm,sc,st)=>{const s=b.s,R=[.8,.03,.02],sn=Math.sin,cs=Ma
   if(s==='roll'||s==='steal'||s==='plate'||s==='bub'){b.a=turn(b.a,to,dt*(b.t>b.lk||s==='plate'||s==='bub'?4.2:0));b.da=b.a}
   if(s==='side'){if(b.t>b.lk||b.da===undefined)b.da=to;b.a=turn(b.a,b.da+Math.PI/2,dt*8)}
   if(s==='slam'){if(b.t>b.lk||b.tx===undefined||b.nt){b.nt=0;const r=Math.min(d,3.9*sc);b.a=turn(b.a,to,dt*4);b.tx=b.x+sn(to)*r;b.tz=b.z+cs(to)*r}mark('disc',b.tx,b.tz,0,[2.05*sc,1,2.05*sc],R,.62,g)}
-  if(s==='roll'||s==='side'){const L=s==='side'?Math.min(b.L=12.5,bkReach(b.x,b.z,b.da)):bkReach(b.x,b.z,b.da);mark('box',b.x+sn(b.da)*L/2,b.z+cs(b.da)*L/2,b.da,[(s==='side'?1.75:1.45)*2*sc,.01,L],R,.6,g)}
+  if(s==='roll'||s==='side'){const L=s==='side'?Math.min(b.L=sideL(),bkReach(b.x,b.z,b.da)):bkReach(b.x,b.z,b.da);mark('box',b.x+sn(b.da)*L/2,b.z+cs(b.da)*L/2,b.da,[(s==='side'?1.75:1.45)*2*sc,.01,L],R,.6,g)}
   if(s==='steal'){const L=Math.min(8.5,bkReach(b.x,b.z,b.da));mark('box',b.x+sn(b.da)*L/2,b.z+cs(b.da)*L/2,b.da,[2.7*sc,.01,L],[.45,.10,.85],.6,g)}
   if(b.t>0)return;b.go=true;
   if(s==='slam'){b.t=.55;if(Math.hypot(b.tx-P.x,b.tz-P.z)<2.05*sc)hurt(19);shake=.5;stop=.03;slam_(b.tx,b.tz,2.4*sc,[.7,.55,.42]);burst(b.tx,.3,b.tz,[.75,.55,.38],18,6);sfx('slam',{x:b.x,r:.7});sfx('stomp',{x:b.x});if(b.ph>1)ripple(b.tx,b.tz,10,6);if(b.ph>2)for(let i=0;i<4;i++){const a=i*TAU/4+rnd(0,1);bomb(b.tx+sn(a)*3.2,b.tz+cs(a)*3.2,1.2,.7+i*.08,10,{c:[1,.3,.04],bc:[1,.5,.1]})}}
   if(s==='plate'){b.t=.55;const n=b.ph>1?5:3,V=()=>{const a=ang(b,P);for(let i=0;i<n;i++)shots.push({x:b.x+sn(b.a)*1.2,z:b.z+cs(b.a)*1.2,a:a+(i-(n-1)/2)*.26,v:7.2,t:2.8,d:12,c:[.9,.9,.95],pl:1});sfx('swingBig',{x:b.x,r:1.3});b.a=a};V();for(let i=1;i<b.ph;i++){b.t+=.42;setZ(i*.42,()=>{if(B===b&&b.s==='plate')V()})}}
   if(s==='bub'){b.t=.9;const n=4+b.ph*2;for(let i=0;i<n;i++)setZ(i*.09,()=>{if(!B)return;shots.push({x:b.x+sn(b.a)*1.6*sc,z:b.z+cs(b.a)*1.6*sc,a:b.a+rnd(-1.0,1.0),v:rnd(2.6,3.9),t:5.2,d:8,c:[.5,.8,1],bub:1,w:rnd(0,6)});sfx('plop',{x:b.x,r:1.2+i*.05,v:.5})})}
-  if(s==='roll'){b.t=2.2;sfx('charge',{x:b.x,r:1.3})}if(s==='side'){b.t=1.4;b.L=12.5;b.ft_=0;sfx('charge',{x:b.x,r:1.1})}if(s==='steal'){b.t=.62;b.hit_=0;sfx('dash',{x:b.x,r:.8})}return}
+  if(s==='roll'){b.t=2.2;sfx('charge',{x:b.x,r:1.3})}if(s==='side'){b.t=1.5;b.L=sideL();b.ft_=0;sfx('charge',{x:b.x,r:1.1})}if(s==='steal'){b.t=.62;b.hit_=0;sfx('dash',{x:b.x,r:.8})}return}
  /* أثناء الفعل */
  const go=(v,h,dm,after)=>{const r=v*dt;b.x+=sn(b.da)*r;b.z+=cs(b.da)*r;b.walk+=dt*18;b.L-=r;if(dist(b,P)<h*sc&&P.inv<=0)hurt(dm);else if(dist(b,P)<h*sc&&P.dw>0)perfect();return keep(b,8.2*AZ)};
  if(s==='roll'){if(go(12.6,1.45,17)){shake=.35;slam_(b.x,b.z,2*sc);sfx('stomp',{x:b.x,r:1.3});if((b.rb=(b.rb||0)+1)<(b.ph>2?3:b.ph>1?2:1)){b.go=false;b.lk=bkNeed(b,'roll');b.t=b.tt=b.lk+.16;b.a=ang(b,P)}else bkStun(b,1.75)}return}
  if(s==='steal'){const h=dist(b,P)<1.45*sc;if(h&&!b.hit_&&P.inv<=0){b.hit_=1;hurt(6);stealIt(b);bkEnd(b,st,tm);b.t=1.4;return}if(h&&P.dw>0)perfect();b.x+=sn(b.da)*13.5*dt;b.z+=cs(b.da)*13.5*dt;b.walk+=dt*16;b.mv=1;const e=keep(b,8.2*AZ);if(e||b.t<=0){b.stT=stat.t+7;bkStun(b,1.35,e?'داخ!':'تعثّر!')}return}
- if(s==='side'){const e=go(13.2,1.75,17);if(b.ph>2&&(b.ft_-=dt)<=0){b.ft_=.13;zones.push({k:'fireZ',x:b.x,z:b.z,r:1.15,t:2.4})}else if((b.fu=(b.fu||0)-dt)<=0){b.fu=.07;dust(b.x,b.z,1.1,undefined,4)}
-  if(e){b.s='flip';b.go=false;b.sc2=0;b.t=(b.ph>2?3.0:3.6);b.rb=0;shake=.7;stop=.05;slam_(b.x,b.z,3*sc);toast('انقلب! اضرب بطنه',1.6);sfx('stomp',{x:b.x});sfx('boom',{v:.5});sfx('dizzy',{x:b.x,w:.2});vx(b,'hurt',{r:.9,w:.08});buzz(70);const a=Math.atan2(-b.x,-b.z);b.x+=sn(a)*1.6;b.z+=cs(a)*1.6;b.a=a;stat.flp=(stat.flp||0)+1}
+ if(s==='side'){const e=go(sideV(),1.75,17);if(b.ph>2&&(b.ft_-=dt)<=0){b.ft_=.13;zones.push({k:'fireZ',x:b.x,z:b.z,r:1.15,t:2.4})}else if((b.fu=(b.fu||0)-dt)<=0){b.fu=.07;dust(b.x,b.z,1.1,undefined,4)}
+  if(e){b.s='flip';b.go=false;b.sc2=0;b.t=(b.ph>2?3.0:3.6)*(mix('nut','coffee')?1.6:1);b.rb=0;shake=.7;stop=.05;slam_(b.x,b.z,3*sc);toast('انقلب! اضرب بطنه',1.6);sfx('stomp',{x:b.x});sfx('boom',{v:.5});sfx('dizzy',{x:b.x,w:.2});vx(b,'hurt',{r:.9,w:.08});buzz(70);const a=Math.atan2(-b.x,-b.z);b.x+=sn(a)*1.6;b.z+=cs(a)*1.6;b.a=a;stat.flp=(stat.flp||0)+1}
   else if(b.L<=0||b.t<=0){if(b.ph>1&&!b.rb){b.rb=1;b.go=false;b.da=undefined;b.lk=bkNeed(b,'side');b.t=b.tt=b.lk+.22}else{b.rb=0;bkEnd(b,st,tm)}}return}
  if(b.t<=0)bkEnd(b,st,tm)};
 /* الراكون يستعمل ما سرقه منك بالضبط */
