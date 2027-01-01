@@ -31,7 +31,7 @@ PFX=P_=>{const on=mode!=='menu';let n=0,m=0;if(on){const mx=LQ()?2:LITE?3:4;for(
  for(let i=0;i<4;i++)gl.uniform4f(P_['w'+i],sw4[i*4],sw4[i*4+1],sw4[i*4+2],i<n?sw4[i*4+3]:0);for(let i=0;i<3;i++)gl.uniform4f(P_['h'+i],hz3[i*4],hz3[i*4+1],hz3[i*4+2],i<m?hz3[i*4+3]:0);
  const f=on&&FLS&&!INKN?FLS.a*(FLS.t/FLS.T)**1.5:0;gl.uniform4f(P_.fl,...(f?FLS.c:Z),f);let v=on&&VIG?[...VIG.c,VIG.a*Math.min(1,VIG.t/VIG.T*1.6)]:[0,0,0,0];
  if(on&&mode==='play'){const b=P.slowT>0?Math.min(1,P.slowT*2.5)*.42:0;if(b>v[3])v=[.05,.10,.42,b];const r=MD.r*(.16+.07*Math.sin(time*5));if(r>v[3])v=[.55,.05,.01,r]}
- gl.uniform4f(P_.vc,...v);gl.uniform4f(P_.ik,...(on&&IKF&&IKF.t>0?[...IKF.c,.92]:[0,0,0,0]));
+ gl.uniform4f(P_.vc,...v);gl.uniform4f(P_.ik,...(on&&IKF&&IKF.t>0?[...IKF.c,.55]:[0,0,0,0]));
  if(on&&SLN&&SLN.t>0){const o=SLN.o,p=pr3(o.x,1.2,o.z);gl.uniform4f(P_.sl,p[0]/W,1-p[1]/H,SLN.s*Math.min(1,SLN.t/SLN.T*1.7),SLN.sd+(time*14|0))}else gl.uniform4f(P_.sl,0,0,0,0);
  gl.uniform1f(P_.it,FILM&&!FILM.live?.42:[-.56,.42,-.50,.33,.46][Math.min(stage,4)]);gl.uniform1f(P_.sat,on?SAT:1)};
 /* ---------- الشخصيات: وميض وانضغاط وذوبان وأطياف ---------- */
@@ -114,7 +114,7 @@ const jCast=id=>{const c=spc(id),x=P.x,z=P.z,sn=Math.sin(P.a),cs=Math.cos(P.a);l
  if(id==='knives')for(let j=0;j<4;j++)later(j*.06,()=>{const a=j*TAU/4;vStar(P.x+Math.sin(a)*2.3,1,P.z+Math.cos(a)*2.3,1.1,[1.4,1.9,2.8],.18)})};
 /* الانفجار: وميض، ثم كرة نار، ثم دخان يضيئه الجمر، وقذائف تجرّ ذيولًا */
 const jBoom=(x,z,r)=>{swv(x,1,z,r*2.5,.040,.55);haze(x,1.4,z,r*1.5,.0065,1.5);lite_(x,1.5,z,[12,3.6,.45],r*3.2,.55);lite_(x,1.0,z,[3,.8,.15],r*2.2,1.5);if(r>3.4){dim_(.36,.5);flash([1.7,.6,.12],.16,.18)}kick(ang(P,{x,z}),3.6);PUN=Math.max(PUN,.014);comet(x,.8,z,6,VHT,{v:7.5});vx_({k:0,x,y:1,z,l:.14,s:r*1.1,s1:r*1.5,c:[3,2.3,1.3],fd:1.5,pr:1});for(let i=0;i<3;i++)later(.10+i*.09,()=>vFire(x+rnd(-1,1),.5,z+rnd(-1,1),3,{r:.8,s:.55,s1:.9,up:3.2,v:1.4}))};
-const jIce=(x,z,r)=>{swv(x,.6,z,r*2,.036,.6);lite_(x,1.4,z,[2,6.5,9],r*2.6,.6);dim_(.18,.6);vig([.30,.72,.95],.45,.9);comet(x,.8,z,6,[.8,1.7,2.3],{v:7,em:'ice',s:.14});for(let i=0;i<vN(16);i++)later(rnd(0,.8),()=>{const a=rnd(0,TAU),d=r*Math.sqrt(Math.random());vx_({k:9,x:x+Math.sin(a)*d,y:rnd(2.2,3.4),z:z+Math.cos(a)*d,vx:rnd(-.4,.4),vy:-1.3,vz:rnd(-.4,.4),l:1.3,s:.13,s1:.06,c:[.9,1.6,2.2]})})};
+const jIce=(x,z,r)=>{swv(x,.6,z,r*2,.036,.6);lite_(x,1.4,z,[2,6.5,9],r*2.6,.6);dim_(.18,.6);vig([.30,.72,.95],.30,.8);comet(x,.8,z,6,[.8,1.7,2.3],{v:7,em:'ice',s:.14});for(let i=0;i<vN(16);i++)later(rnd(0,.8),()=>{const a=rnd(0,TAU),d=r*Math.sqrt(Math.random());vx_({k:9,x:x+Math.sin(a)*d,y:rnd(2.2,3.4),z:z+Math.cos(a)*d,vx:rnd(-.4,.4),vy:-1.3,vz:rnd(-.4,.4),l:1.3,s:.13,s1:.06,c:[.9,1.6,2.2]})})};
 /* البرق يترك شحنة تزحف على الأرض */
 const jZap=(x,z)=>{swv(x,.8,z,2.6,.016,.3);lite_(x,1.6,z,[6,4,.8],5,.24);for(let i=0;i<vN(3);i++)later(.10+i*.11,()=>{const a=rnd(0,TAU),d=rnd(.9,1.7);vx_({k:6,x,y:.14,z,d:[Math.sin(a)*d,0,Math.cos(a)*d],l:.12,s:.16,c:[2.7,1.6,.25],fd:1.3})})};
 /* ثبات الدرع: يومض عند الصد */
