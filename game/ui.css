@@ -484,3 +484,12 @@ button.st1{padding:0;background:none}.st1.lk{border-radius:22%}.st1.nx{animation
 .skyH #hdr .tkn{flex:0 0 calc(190*var(--s));justify-content:center;background:none;border:0;box-shadow:none;direction:ltr;gap:calc(10*var(--s));padding:0}.skyH #hdr .tkn img{height:calc(56*var(--s))}.skyH #hdr .tkn b{font-size:max(15px,calc(46*var(--s)))}.skyH #hdr .tkn[hidden]{display:none}#hdr button:active{transform:scale(.97)}
 .skyH #lvlb:has(+.tkn[hidden])::after{display:none}
 body:not(.skyH) #hdr button::before{content:"";position:absolute;inset:-9px -2px}
+/* ---------- درجات كل نار وختمها ---------- */
+.pip{position:absolute;left:50%;top:4.2%;transform:translateX(-50%);display:flex;gap:calc(6*var(--s));padding:calc(7*var(--s)) calc(11*var(--s));border-radius:99px;background:#1a0526d9;box-shadow:0 0 0 calc(2.5*var(--s)) #c98a2c;text-decoration:none;direction:rtl}
+.pip s{width:calc(13*var(--s));height:calc(13*var(--s));border-radius:50%;background:#5b3a6a;text-decoration:none;flex:none}.pip s.on{background:#ffc53a;box-shadow:0 0 calc(9*var(--s)) #ff9a1e}.pip s.nx{background:#5b3a6a;box-shadow:0 0 0 calc(2.5*var(--s)) #ffd97a}.pip.al{box-shadow:0 0 0 calc(3*var(--s)) #ffd24a,0 0 calc(18*var(--s)) #ffb02e}
+.dfc.lkd::before{opacity:1!important;background:#12031cb0}.dfc .dlk{position:absolute;left:50%;top:34%;width:34%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 calc(6*var(--s)) calc(8*var(--s)) #0009)}.dfc.lkd .pip{opacity:.75}.dfc .dsl{position:absolute;left:50%;top:38%;width:46%;height:auto;transform:translate(-50%,-50%) rotate(-10deg);filter:drop-shadow(0 calc(6*var(--s)) calc(10*var(--s)) #000a)}
+.dfc.nw::after{animation:nwP 1.5s ease-in-out infinite alternate}@keyframes nwP{to{box-shadow:0 0 0 calc(5*var(--s)) #ffe27a,0 0 calc(40*var(--s)) calc(14*var(--s)) #ffb52eaa}}
+.emb.na::after{background:#0a0410d9;left:3%;right:3%;top:20%;bottom:20%}.sgx button.lkd{opacity:.45}
+@media (prefers-reduced-motion:reduce){.dfc.nw::after{animation:none}}
+.dfc.lkd b,.dfc.lkd i{color:#ffe6b8;text-shadow:0 1px 3px #000}
+.pip s.gt{width:calc(19*var(--s));height:calc(19*var(--s));margin:calc(-3*var(--s)) 0;outline:calc(2.5*var(--s)) solid #e9a63a;outline-offset:calc(1*var(--s))}.pip{align-items:center}

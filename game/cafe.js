@@ -21,7 +21,7 @@ const GUEST=[
  {i:'beast',n:'الوحش',d:'feast',a:'يقف عند الباب، ولا يجرؤ على الدخول.',z:'',g:'قبعة صاحب المائدة',p:'end'}];
 const perk=k=>run.abs!==undefined&&GUEST[run.abs].p===k?false:CF.t>0||CF.done.some(i=>GUEST[i]&&GUEST[i].p===k);
 /* ---------- التذاكر الذهبية: spoons مجموع ما رُبح، CF.sp ما صُرف، CF.op كراسٍ فُتحت على هذه المائدة ---------- */
-const spoons=()=>(SAVE.tok||0)+SAVE.un.length+Math.max(0,SAVE.hwin+1)+SAVE.tr.length+(SAVE.twn||0)+xSpoons();
+const spoons=()=>(SAVE.tok||0)+SAVE.un.length+Math.max(0,SAVE.hwin+1)+SAVE.tr.length+(SAVE.twn||0)+xSpoons()+sealN();
 const tix=()=>Math.max(0,spoons()-(CF.sp||0)),tPay=n=>{if(tix()<n)return false;CF.sp=(CF.sp||0)+n;CF.tv=2;save();return true};
 /* نصف كل يوم من الوليمة، ونصف من القائمة. النصفان يلتصقان */
 const tHalf=()=>{if(SAVE.hf){SAVE.hf=0;SAVE.tok++;return'½2|'}SAVE.hf=1;return'½1|'};

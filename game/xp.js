@@ -1,6 +1,6 @@
 /* فُتات — دفتر الطاهي: خبرة ومستوى، بطاقات نكهات، وإتقان للسلاح والتعويذة. كل أرقام التوازن هنا.
    SAVE.xp: t مجموع الخبرة، f بطاقات كل نكهة، w/s إتقان السلاح/التعويذة، ll آخر مستوى أُعلن، r آخر مستوى أُخذت جائزته، no لا تسأل عنه الآن، z قرعة البطاقات */
-const XPT={base:150,grow:.08,/* كل مستوى يحتاج 8% أكثر من الذي قبله */max:50,cards:40,kill:2,elite:8,mini:30,part:12,beast:40,arena:12,pd:3,pdMax:12,feast:5,goal:15,dish:25,trial:60,guest:70,win:120,run:30,diff:{easy:.8,mid:1,hard:1.25},heat:.06,fire:.02,pet:220,spoon:5};
+const XPT={base:150,grow:.08,/* كل مستوى يحتاج 8% أكثر من الذي قبله */max:50,cards:40,kill:2,elite:8,mini:30,part:12,beast:40,arena:12,pd:3,pdMax:12,feast:5,goal:15,dish:25,trial:60,guest:70,win:120,run:30,/* خبرة أول درجة في النار الهادئة نصف، ثم +5 نقاط مئوية ثابتة مع كل درجة حتى آخر العالية */g0:.50,gs:.05,deg:80,fire:.02,pet:220,spoon:5};
 const XCUM=[0,0];for(let l=1;l<XPT.max;l++)XCUM.push(XCUM[l]+Math.round(XPT.base*(1+XPT.grow)**(l-1)/5)*5);
 const lvAt=t=>{let l=1;while(l<XPT.max&&t>=XCUM[l+1])l++;return l},MCUM=[0,60,150,280,450,660,920,1230,1600,2050],mlOf=x=>{let l=1;while(l<10&&(x||0)>=MCUM[l])l++;return l};
 /* من الجدول السابق إلى هذا: يبقى مستواك، ومقدار ما قطعته منه */
@@ -28,7 +28,8 @@ const xOffer=()=>{const X=SAVE.xp,n=xCards(),ex=shuf(FLK,rngOf(X.z*131+(n>>2)))[
 const xTake=k=>{const X=SAVE.xp;if(!picks()||X.f[k]>=10)return null;const i=fNode(X.f[k]);X.f[k]++;if(k==='s'&&i===0&&mode!=='menu'&&mode!=='end'&&P.hp>0&&run.kind!=='duel'){P.max+=5;P.hp+=5}save();return i};
 
 /* ---------- كسب الخبرة ---------- */
-const xpMul=()=>mode==='menu'?1:(XPT.diff[run.diff]||1)*(1+XPT.heat*(run.heat||0))*(1+XPT.fire*FI.lv)*(run.kind==='duel'?.3:1);
+const xpDeg=(d,h)=>XPT.g0+XPT.gs*ldIx(LAD[d]?d:'mid',h),xpUpP=(d,h)=>Math.round((xpDeg(d,h)/XPT.g0-1)*100);
+const xpMul=()=>mode==='menu'?1:xpDeg(run.diff,run.heat)*(1+XPT.fire*FI.lv)*(run.kind==='duel'?.3:1);
 let xHud=0,xAdd=0;
 const xp=(n,why)=>{const X=SAVE.xp;if(X.t>=XCUM[XPT.max])return 0;n*=xpMul();X.t=Math.min(XCUM[XPT.max],Math.round((X.t+n)*100)/100);if(mode!=='menu'){run.xg=(run.xg||0)+n;(run.xb??={})[why]=(run.xb[why]||0)+n;xAdd+=n;xHud=1.1}else{xChip(n);xSoon()}
  if(XL()>X.ll&&mode==='play'&&cur==='play')xpUp();return n};
