@@ -33,4 +33,4 @@ jobs:
           cd /tmp/shots
           git init -q -b play-shots-${{ matrix.v }} && git add -A && git -c user.name=futat-build -c user.email=futat-build@users.noreply.github.com commit -qm shots
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" play-shots-${{ matrix.v }}
-# try 25-1
+# try 25-2
