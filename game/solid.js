@@ -5,7 +5,7 @@ const POT_R=1.25,PLATE_R=2.1;/* القدر، وصحن الطبق */
 /* أين يقف من يقصد القدر أو الطبق ليضربه */
 const potGap=e=>(goal&&goal.k==='dish'?PLATE_R:POT_R)+frad(e)+.14;
 /* الوحش: [بُعد مركز الدائرة إلى الأمام، نصف القطر] × حجمه */
-const BCIR={big:[[.55,1.58],[-.85,1.28]],coon:[[.05,1.26],[-.60,.95]],crab:[[-.10,1.62]]};
+const BCIR={big:[[.55,1.58],[-.85,1.28]],coon:[[.05,1.26],[-.60,.95]],crab:[[-.10,1.62]],dragon:[[.08,1.30],[-.80,.95]]};
 const FRAD=[.50,.50,.80,.50,.50,.62,.55,.50],MRAD={tea:.95,cleaver:.85,ice:.95,mitt:.95,sponge:.95,cub:.60,queen:1.55},GRAD={20:.80,21:.55,22:.68,23:.74,24:.68,25:.42};
 const frad=e=>e.mb?(MRAD[e.mb]||.95)*(e.mb==='queen'?1:e.sz||1):(e.t>=20?GRAD[e.t]||.6:FRAD[e.t]||.5)*(e.elite?1.12:1);
 const FMASS=e=>e.mb==='queen'?1e6:e.mb?14:e.t===2?5:e.elite?3:1;

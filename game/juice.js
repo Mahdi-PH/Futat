@@ -45,7 +45,7 @@ const dFoe=e=>{if(e.s==='wind'&&e.ws!==1&&!(e.born>0)){e.ws=1;if(!e.tp)vStar(e.x
   if(vOk(1022)&&!e.op)MODV={f:1000,dc:[2.8,1.2,.35,clamp(e.born*1.9,0,.95)]}}
  else MODM=wobble(e,e.mb?.13:.30);foeDraw(e);MODV=MODM=null};
 /* ---------- موت الوحش: يخرّ مكانه، يتوهج من شقوقه، ثم يذوب جمرًا ورمادًا، ويطير نوره إليك خبرةً ---------- */
-const DIE={a:.40,d:1.55},DIC={big:[2.8,1.0,.16],coon:[.45,1.35,2.9],crab:[2.9,.55,.10]},DIM={big:[.34,.20,.46],coon:[.34,.38,.52],crab:[.46,.24,.20]};
+const DIE={a:.40,d:1.55},DIC={big:[2.8,1.0,.16],coon:[.45,1.35,2.9],crab:[2.9,.55,.10],dragon:[3.0,.78,.06]},DIM={big:[.34,.20,.46],coon:[.34,.38,.52],crab:[.46,.24,.20],dragon:[.42,.24,.18]};
 const dieGo=b=>{if(b.dy!==undefined)return;b.dy=0;b.dq=0;b.dn=0;b.flash=0;b.roar=0;b.go=false;const c=DIC[b.bk||'big'],s=b.sc;vStar(b.x,1.6*s,b.z,3.6*s,c,.3);vRune(b.x,b.z,2.7*s,c,2.0);lite_(b.x,1.7*s,b.z,c.map(v=>v*3.4),9,1.9);sfx('swell',{x:b.x,r:.7,v:.8})};
 /* نقطة على جسم الوحش: من أسفله إلى أعلاه */
 const diePt=(b,h)=>{const s=b.sc,a=rnd(0,TAU),r=Math.sqrt(Math.random())*1.55*(1-h*.35),f=Math.cos(a)*r*1.25-.15,l=Math.sin(a)*r,sn=Math.sin(b.a),cs=Math.cos(b.a);return[b.x+(sn*f+cs*l)*s,(.25+h*2.4)*s+(b.y||0),b.z+(cs*f-sn*l)*s]};

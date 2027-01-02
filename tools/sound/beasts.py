@@ -1,7 +1,7 @@
 # حناجر الخصوم: لكل واحد طول حلق ونغمة وخشونة وملمس خاص به
 from dsp import *
 S={}# الاسم: (عدد النسخ، دالة(رقم النسخة)، الشدة المطلوبة)
-EX=dict(big=1.15,crab=.75,ice=.75,mitt=.8,coon=.25,cleaver=.4,sponge=.45,queen=.3,tea=.3)
+EX=dict(dragon=.7,big=1.15,crab=.75,ice=.75,mitt=.8,coon=.25,cleaver=.4,sponge=.45,queen=.3,tea=.3)
 def pres(x,g):# حضور على سماعة الهاتف: توافقيات وسطى من الصوت نفسه
     x=x/(np.abs(x).max()+1e-9);y=bpf(np.tanh(x*7),750,4200,2);e=lp(np.abs(x),18,1).clip(0);y*=(e/(e.max()+1e-9))**.35;return x+g*y/(np.abs(y).max()+1e-9)*.8
 def add(k,n,f,v=1.):g=EX.get(k.split('_')[0],0) if '_' in k else 0;S[k]=(n,(lambda i:pres(f(i),g)) if g else f,v)
@@ -135,3 +135,37 @@ def tiny(m,i):
 for m in(0,1,2):add(f'sq{m}',3,lambda i,m=m:tiny(m,i),.36)
 def germ(i):d=.34;f=ev(d,(0,[240,330,280,420][i]),(d*.4,[360,220,430,300][i]),(d,250));return wet(d,f,[(0,'u'),(.4,['o','i','a','e'][i]),(1,'u')],ev(d,(0,0),(.03,1),(d,0)),.85,21,.35,2)
 add('gsq',4,germ,.42)
+# ================= تنين الجمر: حلق فرن، هدير نار وطقطقة جمر وصفير قرنين. مولّد عشوائي خاص كي لا تتغير أصوات غيره =================
+import dsp as _D
+def own(seed,f):
+    def g(i):
+        st=_D.R.bit_generator.state;_D.R.bit_generator.state=np.random.default_rng(seed+i).bit_generator.state
+        try:return f(i)
+        finally:_D.R.bit_generator.state=st
+    return g
+def furnace(d,am):return svf(nz(d),420+1300*am,.9)*am*.9+.55*crackle(d,max(6,int(d*26)),900,4200)*am+.25*hissy(d,am**2)
+def drg(d,f,vow,am,sz=1.4,rough=.62,rf=31,dr=3.0):
+    f=f*(1+.035*np.sin(TAU*6.5*T(d)));a=voice(d,f,vow,am,sz,.62,.05,.3,.6,.55,rough,rf,1.2,dr);b=voice(d,f*.5,vow,am,sz*1.35,.7,.07,.3,.7,.6,min(.9,rough*1.25),rf*.6,1.3,dr)
+    return a+.8*b+.38*osc(f*.5)*am
+def dragroar(i):
+    d=2.2;f=ev(d,(0,80),(.22,196),(.65,232),(1.25,168),(1.75,118),(d,66))*[1,.93][i];am=ev(d,(0,0),(.07,.7),(.35,1),(1.3,.88),(1.8,.4),(d,0))
+    x=drg(d,f,[(0,'o'),(.14,'A'),(.5,'e'),(.75,'A'),(1,'o')],am)+.5*furnace(d,am)+.22*voice(d,f*3.01,[(0,'e'),(.4,'i'),(1,'e')],am**3,.9,.45,.08,.4,.6,.7,.7,43,1.2,3)
+    return verb(x+.4*drop(d,90,38,.9,.4),.28,.65,1.1,4200)
+def dragrage(i):
+    d=2.9;f=ev(d,(0,62),(.4,96),(.62,250),(1.2,290),(2.0,232),(2.5,130),(d,60));am=ev(d,(0,0),(.12,.4),(.5,.45),(.62,1),(1.95,1),(2.4,.45),(d,0))
+    x=drg(d,f,[(0,'u'),(.17,'o'),(.22,'A'),(.55,'A'),(.75,'e'),(1,'o')],am,1.3,.72,37,3.6)+.7*furnace(d,am)+.3*voice(d,f*2.98,[(0,'o'),(.22,'i'),(1,'e')],am**2,.85,.45,.08,.4,.6,.8,.75,49,1.2,3.2)
+    return verb(x+.6*drop(d,96,32,1.2,.5),.32,.85,1.5,4200)
+def dragatk(i):
+    d=[.66,.72,.58][i];p=[(120,240,110),(180,150,82),(96,215,130)][i];f=ev(d,(0,p[0]),(d*.35,p[1]),(d,p[2]));v=[['o','A','e'],['A','a','o'],['u','e','o']][i];am=ev(d,(0,0),(.03,1),(d*.55,.8),(d,0))
+    return verb(drg(d,f,[(0,v[0]),(.35,v[1]),(1,v[2])],am,1.4,.65)+.5*furnace(d,am),.18,.35,.4,4200)
+def draggr(i):
+    d=[.95,.8,1.05][i];f=ev(d,(0,64),(d*.5,[84,96,76][i]),(d,56));am=ev(d,(0,0),(.18,.85),(d*.65,.9),(d,0))
+    return drg(d,f,[(0,'u'),(.5,'r'),(1,'o')],am,1.6,.85,[23,27,21][i],2.4)+.3*crackle(d,18,700,3000)*am
+def draghurt(i):
+    d=.52;f=ev(d,(0,[330,385][i]),(.1,262),(d,118));am=ev(d,(0,0),(.01,1),(.22,.72),(d,0))
+    return verb(drg(d,f,[(0,'e'),(.3,'A'),(1,'o')],am,1.15,.55,41,2.8)+.4*hissy(d,am),.16,.3,.3,4500)
+def dragend(i):
+    d=2.9;f=ev(d,(0,300),(.3,215),(.9,150),(1.5,172),(2.1,86),(d,44))*(1+.06*np.sin(TAU*7.5*T(d)));am=ev(d,(0,0),(.02,1),(.7,.72),(1.05,.35),(1.4,.72),(2.1,.35),(d,0))
+    steam=ev(d,(0,0),(1.6,0),(2.0,.7),(d,0))
+    return verb(drg(d,f,[(0,'A'),(.25,'e'),(.45,'o'),(.6,'A'),(1,'u')],am,1.35,.55,27)+.3*furnace(d,am)+hissy(d,steam),.32,.8,1.3,4000)
+for _n,_c,_f,_v,_s in(('roar',2,dragroar,1.5,71),('rage',1,dragrage,1.75,73),('atk',3,dragatk,1.05,75),('gr',3,draggr,.7,79),('hurt',2,draghurt,.95,83),('end',1,dragend,1.35,89)):add('dragon_'+_n,_c,own(_s,_f),_v)

@@ -4,7 +4,7 @@ const rageOn=()=>B&&B.ph>2&&B.hp>0||foes.some(e=>e.mb&&e.rg);
 /* قوته النسبية: ضربته أعلى بالربع، وجلده أصلب قليلًا بعد الثلث */
 const rgK=()=>rageOn()?RGM-.02*Math.min(stage,4):1;
 /* ---------- الوحوش الثلاثة ---------- */
-const rgPick=b=>{if(b.ph<3)return null;if(stat.t>(b.uT??=stat.t+.1)){b.uT=stat.t+rnd(13,17);return b.bk==='coon'?(b.stl?null:'smk'):b.bk==='crab'?'boil':'maw'}return null};
+const rgPick=b=>{if(b.ph<3)return null;if(stat.t>(b.uT??=stat.t+.1)){b.uT=stat.t+rnd(13,17);return b.bk==='coon'?(b.stl?null:'smk'):b.bk==='crab'?'boil':b.bk==='dragon'?null:'maw'}return null};
 /* عند بدء كل ضربة: قد تكون خدعة، وقد يؤخرها ليكسر توقّعك */
 const rgWind=b=>{b.fk=0;if(b.ph<3||RGS[b.s])return;const r=Math.random();if(r<.26&&!b.fkL){b.fk=b.tt*rnd(.38,.55);b.fkL=1}else{b.fkL=0;if(r<.55){const q=rnd(.10,.34);b.t+=q;b.tt+=q}}};
 /* الخدعة: يوقف الضربة ويبدأ غيرها، والتحذير الجديد كامل وعادل */
@@ -40,4 +40,4 @@ const mrWalk=(e,ed,p,d)=>{if(!e.rg||e.open>0)return;if((e.dsT=(e.dsT??.6)-ed)<=0
 const drawRage=dt=>{const A=(x,y,z,s,k)=>{if(LITE&&k%2)return;const u=(time*1.3+k*.37)%1,a=k*2.4+time*.6;sprite(x+Math.sin(a)*s*1.1,y+(.2+u*2.4)*s,z+Math.cos(a)*s*.9,(.42-.26*u)*s,[2.8,.75-.45*u,.06],.6*(1-u),k%3?18:19)};
  for(const e of foes)if(e.mb&&e.rg&&e.hp>0){glow(e.x,e.z,3.6,[2.4,.38,.05],.55+.12*Math.sin(time*9));for(let k=0;k<7;k++)A(e.x,0,e.z,1.15,k)}
  if(B&&B.ph>2&&solid()&&!rgHid(B)){glow(B.x,B.z,5.4*B.sc,[2.3,.34,.05],.40+.12*Math.sin(time*7));for(let k=0;k<8;k++)A(B.x,0,B.z,1.7*B.sc,k)}
- if(B&&B.gh){for(const q of B.gh){q[2]-=dt;for(let i=0;i<3;i++)sprite(q[0],(.6+i*.8)*B.sc,q[1],1.05*B.sc,B.bk==='crab'?[2.0,.5,.08]:B.bk==='coon'?[.5,.55,1.8]:[1.3,.25,1.5],Math.max(0,q[2])*.9,19)}B.gh=B.gh.filter(q=>q[2]>0)}};
+ if(B&&B.gh){for(const q of B.gh){q[2]-=dt;for(let i=0;i<3;i++)sprite(q[0],(.6+i*.8)*B.sc,q[1],1.05*B.sc,B.bk==='crab'||B.bk==='dragon'?[2.0,.5,.08]:B.bk==='coon'?[.5,.55,1.8]:[1.3,.25,1.5],Math.max(0,q[2])*.9,19)}B.gh=B.gh.filter(q=>q[2]>0)}};

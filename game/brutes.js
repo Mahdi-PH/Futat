@@ -5,6 +5,8 @@ const RBC=[{p:[0,.80,0],u:-1},{p:[0,2.02,.0],u:0},{p:[0,2.2,.3],u:1},{p:[-.70,1.
 const RBK=[{p:[0,1.0,0],u:-1},{p:[0,2.05,.75],u:0},{p:[-1.08,1.15,.35],u:0},{p:[-1.50,1.13,.84],u:2},{p:[-2.06,1.62,1.18],u:3},{p:[1.08,1.12,.35],u:0},{p:[1.42,1.18,.72],u:5},...[[-.85,.55],[-1.0,0],[-.80,-.60],[.85,.55],[1.0,0],[.80,-.60]].map(([x,z])=>({p:[x,.80,z],u:-1}))];
 /* أشكال خاصة تُحسب في أداة النحت وحدها */const F5=(id,q,o)=>({...o,D:[5,id,...q],f:()=>1e3});
 const BE_={};/* عيونهما */
+/* عظام التنين: جذع، رأس، -، عضدان، كفّان، ساقان، جناحان، ذيل ×2، فكّ */
+const RBD=[{p:[0,.90,0],u:-1},{p:[0,1.98,.10],u:0},{p:[0,0,0],u:0},{p:[-.70,1.66,0],u:0},{p:[.70,1.66,0],u:0},{p:[-1.12,1.34,.10],u:3},{p:[1.12,1.34,.10],u:4},{p:[-.60,.62,0],u:-1},{p:[.60,.62,0],u:-1},{p:[-.42,1.82,-.46],u:0},{p:[.42,1.82,-.46],u:0},{p:[0,.64,-.56],u:0},{p:[.48,.32,-1.52],u:11},{p:[0,2.12,.20],u:1}];
 const BJ=[
 ['coon',()=>{const c0=[.120,.132,.355],cH=[.165,.180,.440],cL=[.080,.086,.250],c1=[.062,.064,.165],CR=[.80,.56,.33],CRH=[.90,.69,.46],DK=[.026,.019,.030],DK2=[.040,.030,.040],PC=[.84,.50,.34],RDI=[.36,.020,.014],RD=[.56,.012,.012],RDM=[.86,.090,.065],LT=[.27,.090,.026],BG=[.42,.150,.034],TL=[.34,.25,.33],FU={t:2,g:.20},HF={b:1,t:2,g:.20};
  const TOR=[E([0,.98,0],[1.02,.80,.82],c0,FU),E([0,1.62,-.04],[.76,.60,.62],c0,{k:.30,...FU})],HD=[E([0,2.56,0],[1.00,.64,.78],c0,{...HF,k:.10}),E([0,2.20,.36],[.76,.36,.52],c0,{...HF,k:.18}),E([0,2.42,.80],[.25,.16,.22],CR,{...HF,k:.16}),sym(s=>E([.40*s,2.24,.60],[.34,.22,.28],CR,{...HF,k:.14}))],
@@ -72,23 +74,74 @@ const BJ=[
   /* باطن الكماشة وأسنانها */E([-1.40,1.53,1.30],[.24,.23,.50],OR2,{b:3,kb:.035,cut:1,k:.05}),E([-1.42,1.53,1.30],[.35,.31,.62],OR2,{b:3,paint:1,kc:.030,g:.5}),[[-1.60,1.71,1.36,4,.10],[-1.50,1.35,1.36,3,.10],[-1.66,1.52,1.34,3,.10]].map(([x,y,z,b,r])=>E([x,y,z],[r,r*.95,.18],OR,{b,k:.05,kc:.010,g:.62})),
   /* الصغيرة */C([1.00,1.10,.30],[1.34,1.17,0.64],.195,.18,c1,{b:5,k:.06,kc:.008,g:.6}),Tr([1.33,1.17,.63],.150,.048,c0,{b:5,k:.02,kc:.006,g:.62,R:[.5,0,-1.0]}),E([1.56,1.16,0.90],[.31,.35,.28],OR,{b:6,kb:.035,k:.025,kc:.005,g:.64}),sw([[1.60,1.28,0.94],[1.52,1.53,1.00],[1.29,1.52,1.08],[1.15,1.28,1.12]],{w:t=>.21*(1-t**1.6)**.72+.010,th:t=>.22*(1-t**1.6)**.72+.010,N:16},OR,{b:6,kb:.035,k:.03,kc:.01,g:.64}),sw([[1.58,1.04,0.94],[1.44,0.87,1.02],[1.25,0.91,1.08],[1.15,1.10,1.12]],{w:t=>.19*(1-t**1.6)**.72+.010,th:t=>.20*(1-t**1.6)**.72+.010,N:16},OR,{b:6,kb:.035,k:.03,kc:.01,g:.64}),E([1.30,1.20,1.10],[.14,.12,.30],OR2,{b:6,paint:1,kc:.02,g:.5}),E([1.70,1.32,1.08],[.13,.13,.12],ORH,{b:6,paint:1,kc:.08,g:.7}),
   sym(s=>[leg(s,0,[.80,.80,.40],[1.08,.66,.56],[1.20,.03,.70]),leg(s,1,[.95,.82,0],[1.44,.72,.02],[1.70,.03,.06]),leg(s,2,[.76,.80,-.52],[1.04,.68,-.88],[1.16,.03,-1.14])])],
-  {h:.0330,lo:[-2.72,-.04,-1.62],hi:[2.10,2.98,1.94],k:.03,kb:.14,kc:.006,gloss:.6,dz:[[1,.006,6,6,6,.5]],disp:()=>0})}]
+  {h:.0330,lo:[-2.72,-.04,-1.62],hi:[2.10,2.98,1.94],k:.03,kb:.14,kc:.006,gloss:.6,dz:[[1,.006,6,6,6,.5]],disp:()=>0})}],
+['dragon',()=>{/* تنين الجمر: فحم مشقّق، بطن نحاسي، قرنان، غطاء برشام، أجنحة من مفرش */
+ const SK=[.085,.066,.090],SKH=[.135,.105,.140],SKD=[.040,.030,.044],BE=[.93,.38,.015],BEH=[1,.56,.05],BED=[.48,.14,.006],TAN=[.80,.44,.11],HN=[.23,.095,.045],HND=[.10,.040,.022],BZ=[.52,.30,.11],CLW=[.60,.32,.09],GLW=[1,.24,.004],GLD2=[1,.56,.03],EMB=[.80,.10,.004],MIN=[.20,.012,.014],FU={t:3,g:.34};
+ const TOR=[E([0,.98,0],[.96,.86,.80],SK,FU),E([0,1.55,-.02],[.74,.62,.62],SK,{k:.30,...FU})],NK=C([0,1.62,.02],[0,2.20,.14],.47,.40,SK,{k:.16,...FU});
+ const S=surf([TOR,NK],.2),on=(x,y,d=0)=>[x,y,S.z(x,y)+d],pr=(c,q,d=.004)=>{const o=S.out(c[0],c[1],c[2],q[0]-c[0],q[1]-c[1],q[2]-c[2]),l=Math.hypot(o[0]-c[0],o[1]-c[1],o[2]-c[2]);return o.map((v,i)=>v+(v-c[i])/l*d)};
+ const HD=[E([0,2.52,.08],[.68,.54,.56],SK,{b:1,k:.10,...FU}),E([0,2.34,.58],[.47,.25,.40],SK,{b:1,k:.16,...FU}),E([0,2.40,.86],[.30,.17,.20],SK,{b:1,k:.14,...FU})],HS=surf([HD],.15),hn=(x,y,d=0)=>[x,y,HS.z(x,y)+d];
+ BE_.dragon=[.292,2.575,HS.z(.292,2.575)-.050,.168];
+ /* تشققات متوهجة تُرسم على السطح */
+ const crack=(P,r=.030,o={})=>sw(P,{w:t=>r*(1-Math.abs(t-.45)*1.5)+.007,th:t=>r*(1-Math.abs(t-.45)*1.5)+.007,N:16},GLW,{paint:1,kc:.005,e:.85,g:.4,...o});
+ const onT=(a,b)=>pr([0,1.05,0],[a,b,.55]),side=(s,y,z)=>pr([0,y,0],[s*2,y,z]),back=(x,y)=>pr([0,y,0],[x,y,-2]);
+ const claw=(a,m,z,r,o)=>sw([a,m,z],{w:t=>r*(1-t)**.75+.006,th:t=>r*(1-t)**.75+.006,N:8},CLW,{k:.008,kc:.004,g:.75,...o});
+ const fang=(a,z,r,o)=>tube([a,[(a[0]+z[0])/2,(a[1]+z[1])/2,(a[2]+z[2])/2+.015],z],t=>r*(1-t)**.72+.006,TTH,{k:.004,kc:.003,g:.8,e:.05,...o},8);
+ M.b_dragon=sculpt([TOR,NK,
+  /* البطن: صفائح نحاسية */E([0,1.02,.52],[.66,.86,.46],BE,{paint:1,kc:.012,g:.72,m:.30}),E([0,1.16,.86],[.36,.52,.30],BEH,{paint:1,kc:.22,g:.75,m:.30}),C(on(0,1.60,-.04),on(0,2.14,-.04),.32,.26,BE,{paint:1,kc:.02,g:.7,m:.25}),
+  [.50,.74,.98,1.22,1.46,1.70,1.92].map((y,i)=>{const w=[.40,.56,.64,.62,.54,.33,.27][i],P=[-1,-.66,-.33,0,.33,.66,1].map(u=>on(u*w,y+.07*u*u,.006));return[sw(P,{w:()=>.018,th:()=>.030,N:18},BED,{cut:1,k:.020}),sw(P,{w:()=>.022,th:()=>.022,N:18},BED,{paint:1,kc:.008,g:.5})]}),
+  /* الرأس */HD,E([0,2.17,.70],[.40,.16,.30],MIN,{b:1,cut:1,k:.035}),E([0,2.18,.55],[.36,.17,.26],MIN,{b:1,paint:1,kc:.02,g:.3}),
+  sym(s=>[E([.40*s,2.33,.52],[.27,.19,.24],TAN,{b:1,paint:1,kc:.035,...FU}),E(hn(.292*s,2.575,.0),[.190,.182,.10],SKD,{b:1,cut:1,k:.016}),
+   /* حاجب غاضب */sw([hn(.085*s,2.665,.085),[.22*s,2.755,HS.z(.22,2.755)+.10],[.40*s,2.825,HS.z(.40,2.825)+.085],[.56*s,2.79,HS.z(.54,2.79)+.03]],{w:t=>.085-.040*t*t,th:t=>.080-.035*t,N:14},SKH,{b:1,k:.020,kc:.008,g:.35}),
+   /* فتحتا الأنف */E([.130*s,2.455,1.045],[.045,.030,.05],MIN,{b:1,cut:1,k:.018}),
+   /* أنياب علوية */fang([.255*s,2.235,.875],[.262*s,2.055,.905],.058,{b:1}),fang([.115*s,2.225,.955],[.115*s,2.150,.975],.030,{b:1}),
+   /* أشواك الخدّين */[[[.56,2.36,.22],[1.00,2.28,.14],.15],[[.58,2.52,.06],[.98,2.56,-.06],.13],[[.50,2.22,.20],[.80,2.05,.20],.12]].map(([a,z,r])=>sw([[a[0]*s,a[1],a[2]],[(a[0]+z[0])/2*s,(a[1]+z[1])/2+.03,(a[2]+z[2])/2],[z[0]*s,z[1],z[2]]],{w:t=>r*(1-t)**.75+.006,th:t=>r*.55*(1-t)**.75+.006,N:10},SK,{b:1,k:.05,kc:.012,...FU})),
+   /* قرن ملتوٍ بحلقات */sw([[.40*s,2.90,-.02],[.74*s,3.03,-.08],[.92*s,3.32,-.05],[.86*s,3.62,.06],[.66*s,3.80,.16]],{w:t=>.195*(1-t)**.75+.012,th:t=>.195*(1-t)**.75+.012,N:28},HN,{b:1,k:.035,kc:.008,g:.55}),
+   [[.62,2.975,-.06,.155,.86],[.84,3.16,-.07,.142,1.0],[.92,3.38,-.03,.115,1.45],[.87,3.57,.04,.088,1.9]].map(([x,y,z,r,a])=>Tr([x*s,y,z],r,.016,HND,{b:1,k:.006,kc:.006,g:.5,R:[0,0,(a-1.571)*s+(s>0?0:0)]})),
+   crack([hn(.10*s,2.90,.004),hn(.17*s,2.82,.004),hn(.12*s,2.74,.004)],.022,{b:1})]),
+  /* طوق البرشام على الجبين */sw([[-.46,2.92,.22],[-.30,3.02,.40],[0,3.065,.47],[.30,3.02,.40],[.46,2.92,.22]],{w:()=>.085,th:()=>.045,box:1,N:20},BZ,{b:1,k:.012,kc:.005,m:.9,g:.8}),E([0,3.07,.53],[.078,.100,.05],BZ,{b:1,k:.006,kc:.003,m:1,g:.9}),E([0,3.07,.575],[.032,.032,.025],HND,{b:1,k:.003,m:.8,g:.9}),
+  sym(s=>E([.30*s,3.00,.455],[.028,.028,.022],HND,{b:1,k:.004,m:.9,g:.9})),
+  /* الفك السفلي */E([0,2.00,.50],[.40,.13,.38],TAN,{b:13,k:.045,kc:.008,...FU}),E([0,1.97,.76],[.25,.10,.14],TAN,{b:13,k:.07,...FU}),E([0,2.115,.57],[.31,.075,.32],MIN,{b:13,cut:1,k:.022}),E([0,2.075,.56],[.29,.05,.30],MIN,{b:13,paint:1,kc:.012,g:.3}),E([0,2.060,.64],[.17,.055,.24],TNG,{b:13,k:.012,kc:.004,g:.8}),
+  sym(s=>fang([.225*s,2.045,.800],[.228*s,2.185,.815],.045,{b:13})),
+  /* أشواك الظهر */[[2.90,-.34,.13],[2.62,-.48,.14],[2.24,-.56,.14],[1.82,-.70,.155],[1.38,-.80,.15],[.95,-.84,.13]].map(([y,z,r],i)=>sw([[0,y,z+.10],[0,y+.06,z-.08],[0,y+.15,z-.18]],{w:t=>r*(1-t)**.8+.01,th:t=>r*(1-t)**.8+.01,N:8},HN,{b:i<2?1:0,k:.04,kc:.012,g:.5})),
+  crack([back(0,.62),back(.03,.95),back(-.04,1.30),back(.03,1.65),back(0,1.98)],.070),sym(s=>[crack([back(.04*s,1.30),back(.24*s,1.42),back(.38*s,1.34)],.030),crack([back(.03*s,.92),back(.28*s,.96),back(.45*s,.80)],.030),
+   crack([side(s,1.62,.05),side(s,1.40,.22),side(s,1.34,-.08),side(s,1.14,.04)]),crack([side(s,.96,.42),side(s,.86,.14),side(s,.62,.26)]),crack([onT(.62*s,1.86),onT(.72*s,1.66),onT(.70*s,1.48)],.024)]),
+  /* ذراعان وكفّان */sym(s=>{const u=s<0?3:4,f=s<0?5:6,m=p=>[p[0]*s,p[1],p[2]];return[C(m([.66,1.64,0]),m([1.12,1.34,.10]),.34,.255,SK,{b:u,k:.12,kc:.012,...FU}),E(m([.72,1.72,-.02]),[.34,.30,.34],SK,{b:u,k:.16,...FU}),
+    C(m([1.12,1.34,.10]),m([1.22,1.02,.48]),.255,.215,SK,{b:f,k:.06,kc:.012,...FU}),E(m([1.22,.94,.58]),[.265,.215,.255],SKH,{b:f,k:.07,...FU}),
+    [-.15,0,.15].map(x=>[E(m([1.22+x,.86,.76-Math.abs(x)*.25]),[.095,.095,.13],SKH,{b:f,k:.02,...FU}),claw(m([1.22+x,.87,.82-Math.abs(x)*.25]),m([1.22+x*1.1,.83,.96-Math.abs(x)*.3]),m([1.22+x*1.15,.72,1.00-Math.abs(x)*.3]),.062,{b:f})]),
+    crack([m([.84,1.93,.18]),m([1.06,1.68,.27]),m([1.02,1.50,.36])],.026,{b:u}),crack([m([1.32,1.35,.28]),m([1.42,1.16,.45]),m([1.36,1.02,.66])],.024,{b:f})]}),
+  /* ساقان وقدمان */sym(s=>{const l=s<0?7:8,m=p=>[p[0]*s,p[1],p[2]];return[E(m([.62,.52,.02]),[.44,.42,.46],SK,{b:l,k:.14,...FU}),C(m([.64,.40,.04]),m([.68,.20,.14]),.28,.26,SK,{b:l,k:.05,...FU}),E(m([.70,.16,.26]),[.34,.165,.40],SKH,{b:l,k:.05,...FU}),
+    [-.19,0,.19].map(x=>[E(m([.70+x,.13,.55-Math.abs(x)*.25]),[.11,.11,.15],SKH,{b:l,k:.012,...FU}),claw(m([.70+x,.13,.62-Math.abs(x)*.25]),m([.70+x*1.08,.13,.78-Math.abs(x)*.28]),m([.70+x*1.12,.03,.82-Math.abs(x)*.28]),.070,{b:l})]),
+    crack([m([.86,.86,.28]),m([1.02,.62,.18]),m([.98,.46,.34])],.028,{b:l})]}),
+  /* الذيل وجمرته */sw([[0,.66,-.55],[.10,.40,-1.10],[.48,.32,-1.52]],{w:t=>.34-.12*t,th:t=>.34-.12*t,N:18},SK,{b:11,k:.12,kb:.16,kc:.012,...FU}),sw([[.48,.32,-1.52],[1.00,.38,-1.70],[1.42,.66,-1.62]],{w:t=>.22-.08*t,th:t=>.22-.08*t,N:16},SK,{b:12,k:.07,kb:.10,kc:.012,...FU}),
+  E([1.52,.84,-1.56],[.235,.27,.235],EMB,{b:12,k:.03,kc:.006,e:.80,g:.5}),[[1.40,.72,-1.40,.10],[1.68,.78,-1.54,.11],[1.44,.98,-1.70,.10],[1.52,1.07,-1.48,.09],[1.66,.98,-1.42,.07],[1.38,.88,-1.38,.065]].map(([x,y,z,r])=>E([x,y,z],[r*1.18,r*1.18,r*1.18],SKD,{b:12,k:.012,kc:.006,g:.4})),
+  crack([[.02,.92,-.84],[.12,.66,-1.18],[.36,.54,-1.48]],.05,{b:11}),crack([[.66,.55,-1.66],[1.02,.60,-1.74],[1.28,.76,-1.66]],.045,{b:12}),
+  /* عظام الجناحين */sym(s=>{const w=s<0?9:10,m=p=>[p[0]*s,p[1],p[2]],bone=(P,a,z)=>sw(P.map(m),{w:t=>lerp(a,z,t),th:t=>lerp(a,z,t),N:16},HND,{b:w,k:.04,kc:.008,g:.5});
+    return[bone([[.40,1.80,-.46],[.80,2.35,-.62],[1.22,2.86,-.68]],.125,.085),bone([[1.22,2.86,-.68],[1.95,3.02,-.70],[2.72,2.62,-.68]],.080,.030),bone([[1.24,2.82,-.68],[1.92,2.45,-.72],[2.30,1.66,-.70]],.052,.022),bone([[1.20,2.80,-.68],[1.36,2.10,-.70],[1.38,1.34,-.66]],.052,.022),
+     E(m([1.22,2.88,-.68]),[.13,.13,.12],HN,{b:w,k:.025,kc:.006,g:.6}),sw([m([1.24,2.94,-.66]),m([1.18,3.14,-.62]),m([1.34,3.20,-.54])],{w:t=>.070*(1-t)+.008,th:t=>.070*(1-t)+.008,N:10},CLW,{b:w,k:.02,kc:.005,g:.75}),[[2.72,2.62],[2.30,1.66],[1.38,1.34]].map(([x,y])=>E(m([x,y,-.68]),[.055,.060,.05],CLW,{b:w,k:.012,g:.7}))]})],
+  {h:.0330,lo:[-2.85,-.04,-2.02],hi:[2.85,3.92,1.20],k:.07,kb:.18,kc:.008,gloss:.34,dz:[[4,.0040,11,3]],disp:()=>0});
+ /* لهب الرأس: مجسم مستقل يرتعش وينطفئ */
+ const flm=(P,r,c,o={})=>sw(P,{w:t=>r*Math.sin(Math.min(1,t*1.6+.35)*1.571)*(1-t**1.6)+.008,th:t=>r*.7*(1-t**1.6)+.008,N:16},c,{k:.05,kc:.02,e:1,g:.2,...o});
+ M.b_dragonF=sculpt([E([0,3.17,.08],[.25,.17,.16],GLW,{e:1,g:.2}),flm([[0,3.12,.08],[.09,3.42,.08],[-.07,3.70,.05],[.05,3.98,.02]],.20,GLW),flm([[-.13,3.12,.06],[-.34,3.34,.04],[-.26,3.52,.02],[-.36,3.72,0]],.13,GLW),flm([[.13,3.12,.06],[.34,3.30,.04],[.24,3.50,.02],[.34,3.66,0]],.12,GLW),
+  E([0,3.20,.17],[.17,.17,.12],GLD2,{paint:1,kc:.10,e:1}),C([0,3.22,.14],[-.02,3.62,.10],.12,.02,GLD2,{paint:1,kc:.08,e:1})],{h:.0330,lo:[-.62,2.9,-.25],hi:[.62,4.12,.42],k:.06,kb:.1,kc:.01,gloss:.2,dz:[],disp:()=>0})}]
 ];
 /* ---------- التحميل: ملف مستقل بعد الميكروبات، وعند تعذّره يبقى الوحش المعروف ---------- */
 let BRDY=0,BLOAD=null;
 const bruteLoad=()=>BLOAD??=(async()=>{try{const L=await unpackMeshes('brutes.json');if(!L)throw 0;for(const[,f]of BJ){await calmT();READY=L;f();READY=null;await nap()}BRDY=1;mainV(33).begin();mainV(34).begin()}catch(e){READY=null;BRDY=-1;BLOAD=null;console.warn('brutes',e)}})();
 /* البيانات */
 const BKN={coon:{n:'الراكون اللص',s:'الراكون',in:'سرق كل ما أطعمته للوحش!',t:'خفيف اليد. لا تدع عينك تفارق تعويذاتك.',up:['لم يكتفِ بعد','الآن يسرق بجد'],win:'تلاشى الراكون',c:[.45,.45,.85],pet:'خطّاف',tm:'الذي سرقك صار يسرق لك'},
- crab:{n:'السلطعون الغاضب',s:'السلطعون',in:'جاء من قدر يغلي',t:'درعه صلب، وبطنه لا. اجعله يصطدم بالحافة.',up:['سخن درعه','احمرّ من الغضب!'],win:'تلاشى السلطعون',c:[.15,.62,.72],pet:'كمّاش',tm:'كماشته الكبيرة صارت معك'}};
-const bkOf=st=>run.kind==='last'?null:run.kind==='duel'?run.foe?.bk||null:run.kind==='gold'?run.gk||null:run.bc?run.bc==='big'?null:run.bc:st===1?'coon':st===3?'crab':null;
+ crab:{n:'السلطعون الغاضب',s:'السلطعون',in:'جاء من قدر يغلي',t:'درعه صلب، وبطنه لا. اجعله يصطدم بالحافة.',up:['سخن درعه','احمرّ من الغضب!'],win:'تلاشى السلطعون',c:[.15,.62,.72],pet:'كمّاش',tm:'كماشته الكبيرة صارت معك'},
+ dragon:{n:'تنين الجمر',s:'التنين',in:'صحّته حرارة الموقد',t:'يسحب نفسًا قبل أن ينفث. اضربه وبطنه تتوهج.',up:['اشتعل تاجه','الآن ينفث كل ناره'],win:'انطفأ التنين',c:[.9,.35,.08],pet:'شرارة',tm:'ناره صارت تحرس مائدتك'}};
+/* تنين الجمر: في العالم الخامس، بعد فتح الكرسي الثالث عشر. ومن أتم مائدة كاملة لا يُغلق عليه */
+const dgOpen=()=>chairs()>=13||CF.t>0;
+const bkOf=st=>run.kind==='last'?null:run.kind==='duel'?run.foe?.bk||null:run.kind==='gold'?run.gk||null:run.bc?run.bc==='big'?null:run.bc:st===1?'coon':st===3?'crab':st===4&&dgOpen()?'dragon':null;
 const bName=b=>b&&b===B&&run.kind==='gold'?'الوحش الذهبي':b&&b.bk?BKN[b.bk].n:'الوحش الجائع';
 
 /* ---------- الرسم ---------- */
 /* الأطعمة منحوتة على جسد الوحش الأول، فتُلبَس لكل وحش بمقاس جذعه */
-const BFIT={coon:{p:[0,1.24,-.16],s:[.93,.86,.66],top:[0,3.17,.02],r:.62,chest:[0,1.22,.80]},crab:{p:[0,1.40,-.18],s:[1.36,.96,.96],top:[0,2.40,-.02],r:.80,chest:[0,.80,.98]}};
+const BFIT={coon:{p:[0,1.24,-.16],s:[.93,.86,.66],top:[0,3.17,.02],r:.62,chest:[0,1.22,.80]},crab:{p:[0,1.40,-.18],s:[1.36,.96,.96],top:[0,2.40,-.02],r:.80,chest:[0,.80,.98]},dragon:{p:[0,1.24,-.10],s:[1.02,.92,.82],top:[0,3.08,.06],r:.60,chest:[0,1.20,.95]}};
 const fitM=(F,g)=>mul(trs(F.p,Z,F.s.map(v=>v*g)),trs([0,-1.55,.55]));
 const wearFood=(b,k,T,H,G,on,fl)=>{const F=BFIT[k],t=time;let g;const S=g=>F.s.map(v=>v*g);
- if(g=on('chili')){for(const[x,y,z,r]of k==='coon'?[[0,2.02,-.62,.62],[-.42,1.66,-.62,.5],[.42,1.66,-.62,.5],[0,1.30,-.86,.52]]:[[0,2.42,-.45,.62],[-.62,2.26,-.35,.52],[.62,2.26,-.35,.52],[0,2.10,-.95,.55]])at(M.ichili,T,[x,y,z],[-.45,0,-.70-x*.6],[r*g,r*g,r*g],WHT,0);at('ball',T,F.chest,Z,[.34*g,.28*g,.13*g],[1,.4,.05],6);if(!b.far)for(let i=0;i<3;i++){const q=(t*1.1+i*.33)%1;sprite(b.x+Math.sin(i*5+t)*.3*b.sc,(2.6+q*1.4)*b.sc+b.y,b.z,.34*(1-q)*b.sc,[2.4,.7,.1],.55)}}
+ if(g=on('chili')){for(const[x,y,z,r]of k==='dragon'?[[0,2.20,-.72,.6],[-.5,1.62,-.72,.5],[.5,1.62,-.72,.5],[0,1.20,-.98,.5]]:k==='coon'?[[0,2.02,-.62,.62],[-.42,1.66,-.62,.5],[.42,1.66,-.62,.5],[0,1.30,-.86,.52]]:[[0,2.42,-.45,.62],[-.62,2.26,-.35,.52],[.62,2.26,-.35,.52],[0,2.10,-.95,.55]])at(M.ichili,T,[x,y,z],[-.45,0,-.70-x*.6],[r*g,r*g,r*g],WHT,0);at('ball',T,F.chest,Z,[.34*g,.28*g,.13*g],[1,.4,.05],6);if(!b.far)for(let i=0;i<3;i++){const q=(t*1.1+i*.33)%1;sprite(b.x+Math.sin(i*5+t)*.3*b.sc,(2.6+q*1.4)*b.sc+b.y,b.z,.34*(1-q)*b.sc,[2.4,.7,.1],.55)}}
  if(g=on('nut'))put(M.nut,mul(T,fitM(F,g)),{k:16,g:fl,s:S(g)});
  if((g=on('mint'))&&k==='coon'){for(const[x,y,z,h,q]of[[0,2.00,-.62,.95,0],[-.40,1.78,-.60,.72,.35],[.40,1.78,-.60,.72,-.35],[0,1.42,-.80,.70,0],[-.52,1.30,-.74,.55,.5],[.52,1.30,-.74,.55,-.5]])at('gem',T,[x,y,z],[-.95,0,q],[.30*g,h*g,.30*g],[.22,.80,.92],5,{g:.25})}else if(g){const m=mul(T,fitM(F,g*(on('nut')?1.1:1)));for(const[x,y,z,h,r]of M.gems)at('gem',m,[x,y+(on('nut')?.2:0),z],[-.18,x*3,r],[.44,h*1.05,.44/F.s[2]*.8],[.22,.80,.92],5,{g:.25,s:[.44,h,.44]})}
  if(g=on('coffee'))put(M.coffee,mul(T,fitM(F,g)),{s:S(g)});
@@ -96,10 +149,10 @@ const wearFood=(b,k,T,H,G,on,fl)=>{const F=BFIT[k],t=time;let g;const S=g=>F.s.m
  if(g=on('raisin')){const m=fitM(F,1);for(const[x,y,z,r,h]of M.eyeR){if(h)continue;const q=[m[0]*x+m[12],m[5]*y+m[13],m[10]*z+m[14]];at(M.raisin,T,q,[0,x,0],[r*g,r*g,r*g],WHT,0);at('ball',T,[q[0]*1.06,q[1]+.12*r,q[2]+.18*r],[-.35,x*.6+Math.sin(t*2+x*5)*.4,0],[.155*r*g,.155*r*g,.155*r*g],[.95,.10,.06],7,{a:.3,g:.5,sh:0})}for(let i=0;i<4;i++){const a=t*1.2+i*TAU/4;at(M.raisin,G,[Math.cos(a)*2.4,2.0+Math.sin(t*2+i)*.25,Math.sin(a)*2.4],[a,a*1.3,0],[.62*g,.62*g,.62*g],WHT)}}
  if((g=on('honey'))&&!on('nut'))put(M.honey,mul(T,fitM(F,g)),{k:5,c:[1,.92,.8],s:S(g)})};
 /* لمسات مشتركة: لهب المراحل، والعيدان الدوّارة، ونجوم الدوخة */
-const bkAura=(b,h,stun)=>{const t=time,ph=(b.ph||1)-1;if(ph>0&&!b.far)for(let i=0;i<(LITE?2:4)*ph;i++){const u=(t*.9+i*.37)%1,a=i*2.4;sprite(b.x+Math.sin(a)*1.3*b.sc,(1.4+u*2.2)*b.sc,b.z+Math.cos(a)*1.1*b.sc-.4,.75*(1-u)*b.sc,b.bk==='crab'||ph>1?[2.4,.6,.06]:[.35,.45,1.5],.45*(1-u),19)}
+const bkAura=(b,h,stun)=>{const t=time,ph=(b.ph||1)-1;if(ph>0&&!b.far)for(let i=0;i<(LITE?2:4)*ph;i++){const u=(t*.9+i*.37)%1,a=i*2.4;sprite(b.x+Math.sin(a)*1.3*b.sc,(1.4+u*2.2)*b.sc,b.z+Math.cos(a)*1.1*b.sc-.4,.75*(1-u)*b.sc,b.bk==='crab'||b.bk==='dragon'||ph>1?[2.4,.6,.06]:[.35,.45,1.5],.45*(1-u),19)}
  if(b.orb>0)for(let j=0;j<3;j++){const a=b.orb*3+j*TAU/3;at(M.wstick,I,[b.x+Math.sin(a)*3.4*b.sc,1,b.z+Math.cos(a)*3.4*b.sc],[0,a+1.57,0],[2,2,2],WHT,22)}
  if(stun)for(let i=0;i<4;i++){const a=t*4+i*TAU/4;at('gem',I,[b.x+Math.cos(a)*b.sc,h*b.sc,b.z+Math.sin(a)*b.sc],[a,a,0],[.24,.34,.24],[1,.60,.06],0,{gl:[.6,0,1.2],sh:0})}};
-const bkEyes=(k,H,b,z=.62)=>{const e=BE_[k]||(k==='coon'?[.33,2.61,.7,.232]:[.36,2.24,.905,.305]),cl=b.s==='stun'||Math.sin(time*.9+b.sc*3)>.988,lx=Math.sin(time*.9)*.08;for(const q of[-1,1]){at('ball',H,[e[0]*q,e[1],e[2]],[.02,.06*q+lx,0],[e[3],e[3],e[3]*z],k==='crab'?[.085,.020,.010]:[.17,.030,.010],7,{a:.1,g:b.ph>2?.25:0,sh:0});if(cl)at('ball',H,[e[0]*q,e[1]+(b.s==='stun'?e[3]*.42:e[3]*.08),e[2]+.006],[b.s==='stun'?-.2:0,0,0],[e[3]*1.03,e[3]*1.02,e[3]*z*1.05],k==='crab'?(b.ph>2?[.62,.09,.01]:[.012,.205,.335]):[.030,.022,.034],22,{sh:0})}};
+const bkEyes=(k,H,b,z=.62)=>{const e=BE_[k]||(k==='coon'?[.33,2.61,.7,.232]:[.36,2.24,.905,.305]),cl=b.s==='stun'||Math.sin(time*.9+b.sc*3)>.988,lx=Math.sin(time*.9)*.08;for(const q of[-1,1]){at('ball',H,[e[0]*q,e[1],e[2]],[.02,.06*q+lx,0],[e[3],e[3],e[3]*z],k==='crab'?[.085,.020,.010]:k==='dragon'?[.62,.20,.006]:[.17,.030,.010],7,{a:.1,g:b.ph>2?.25:0,sh:0});if(cl)at('ball',H,[e[0]*q,e[1]+(b.s==='stun'?e[3]*.42:e[3]*.08),e[2]+.006],[b.s==='stun'?-.2:0,0,0],[e[3]*1.03,e[3]*1.02,e[3]*z*1.05],k==='crab'?(b.ph>2?[.62,.09,.01]:[.012,.205,.335]):k==='dragon'?[.085,.066,.090]:[.030,.022,.034],22,{sh:0})}};
 const drawCoon=(b,dt)=>{const v=b.v??={},w=b.walk,t=time,S=b.ps||b.s,go=b.ps?!!b.pg:b.go,stun=S==='stun',roar=b.roar>0,wind=!go&&!['walk','stun','drop','flee','up'].includes(S),gw=wind&&b.tt?clamp(1-b.t/b.tt,0,1):0,on=k=>b.show(k),fl=b.flash>0?fk_(b,.24):b.up>0&&!FILM?.25+.2*Math.sin(t*30):0,has_=!!b.stl;
  const run_=S==='walk'&&b.mv!==0||(S==='steal'||S==='rush')&&go||S==='flee',q=ez(v,'q',run_&&!(b.far&&b.mv<.5)?1:0,dt,9),rl=S==='roll'&&go,si=ez(v,'s',stun?1:0,dt,9);
  const sw=Math.sin(w),cw=Math.cos(w),br=Math.sin(t*2.4)*.02,cr=ez(v,'c',wind?.12+.06*gw:0,dt),jx=wind&&gw>.72&&!b.far?Math.sin(t*70)*.04:0;
@@ -123,33 +176,35 @@ const drawCrab=(b,dt)=>{const v=b.v??={},w=b.walk,t=time,S=b.ps||b.s,go=b.ps?!!b
  bkAura(b,fp?2.9:3.2,stun||fp)};
 /* ---------- القتال ---------- */
 /* حركات خاصة بهما. البقية (أطعمة الوحش وتقليد التعويذات) مشتركة في beast.js */
-const BKS={claw2:0,plate:1,roll:1,steal:1,slam:1,side:1,flip:1,bub:1},BKT={plate:.62,roll:.70,steal:.62,slam:.78,side:.85,bub:.62};
-const bkFood=(b,d,FR)=>{const o=[];if(bHas('chili')&&d<FR)o.push('fire','fire');if(bHas('mint'))o.push('ice');if(bHas('coffee')&&d>3&&b.bk==='coon')o.push('rush');if(bHas('coffee')&&b.bk==='crab')o.push('side','side');if(bHas('lemon'))o.push('bolt');if(bHas('raisin')&&foes.length<2)o.push('call');return o};
+const BKS={claw2:0,breath:1,fly:1,gust:1,rain:1,plate:1,roll:1,steal:1,slam:1,side:1,flip:1,bub:1},BKT={plate:.62,roll:.70,steal:.62,slam:.78,side:.85,bub:.62,breath:1.05,fly:.75,gust:.70,rain:.70};
+const bkFood=(b,d,FR)=>{const o=[];if(bHas('chili')&&d<FR)o.push(...(b.bk==='dragon'?['breath','breath']:['fire','fire']));if(bHas('mint'))o.push('ice');if(bHas('coffee')&&b.bk==='dragon')o.push('fly','fly');if(bHas('coffee')&&d>3&&b.bk==='coon')o.push('rush');if(bHas('coffee')&&b.bk==='crab')o.push('side','side');if(bHas('lemon'))o.push('bolt');if(bHas('raisin')&&foes.length<2)o.push('call');return o};
 /* القهوة تجعل اندفاعته الجانبية أسرع وأبعد، والعسل معها يبطئها بالثلث */
 const sideV=()=>bHas('coffee')?mix('coffee','honey')?11:16.5:13.2,sideL=()=>bHas('coffee')?15.5:12.5;
 const bkPick=(b,d,FR)=>{const ph=b.ph,sc=b.sc,o=bkFood(b,d,FR),big=Math.max(1.75,b.bk==='crab'?2:0);
  if(b.bk==='coon'){if(!b.stl&&stat.t>(b.stT||0)&&d>2.2)return'steal';if(b.stl)o.push('copyS','copyS','copyS');if(d<3.9*sc)o.push('claw','claw','bite');else o.push('plate','plate','roll');o.push('plate','roll');if(ph>2)o.push('roll')}
+ else if(b.bk==='dragon')dgPick(b,d,o);
  else{if(d<5.4*sc)o.push('slam','slam');if(d<3.6*sc)o.push('claw','claw');o.push('side','side','bub');if(d>5)o.push('side','bub');if(ph>2)o.push('side')}
  if(b.learn.length&&stat.t>(b.cpT||0)&&ph>1)o.push('copy');const f=o.filter(k=>k!==b.lastA||k==='copyS');return(f.length?f:o)[Math.random()*(f.length||o.length)|0]};
 /* وقت التحذير العادل */
-const bkNeed=(b,s)=>{const d=dist(b,P),sc=b.sc;return s==='roll'||s==='side'?fairT((s==='side'?1.75:1.45)*sc+.15):s==='steal'?fairT(1.35*sc):s==='slam'?fairT(2.15*sc):s==='plate'||s==='bub'?.45:0};
+const bkNeed=(b,s)=>{const d=dist(b,P),sc=b.sc;if(b.bk==='dragon')return dgNeed(b,s);return s==='roll'||s==='side'?fairT((s==='side'?1.75:1.45)*sc+.15):s==='steal'?fairT(1.35*sc):s==='slam'?fairT(2.15*sc):s==='plate'||s==='bub'?.45:0};
 const bkReach=(x,z,a)=>{/* المسافة إلى الحافة في اتجاه a */const R=8.2*AZ,sn=Math.sin(a),cs=Math.cos(a),q=x*sn+z*cs;return Math.max(1,-q+Math.sqrt(Math.max(0,q*q+R*R-x*x-z*z)))};
 /* السرقة: التعويذة تُقفل عندك، ويستعملها هو. ضرب ذيله أو إتعابه يعيدها */
 const stealIt=b=>{const L=P.sp.filter(s=>!s.stl);if(!L.length){const n=Math.min(run.coin||0,8);if(n)coin(-n);b.crm=n;num(P.x,2.9,P.z,n?`-${n} فتات`:'لا شيء!','p');b.stT=stat.t+16;return}
  const s=L[Math.random()*L.length|0];s.stl=1;b.stl=s;b.sg=0;b.se=stat.t+15;b.cpS=stat.t+1.6;stat.stl=(stat.stl||0)+1;num(P.x,3,P.z,'سرق '+SPELLS[s.id].n+'!','p');toast('سرق تعويذتك! اضرب ذيله',2);sfx('gulp',{x:b.x,r:1.3});b.bk==='coon'&&sfx('coon_lol',{x:b.x,w:.15});buzz(60);burst(P.x,1.4,P.z,SPELLS[s.id].c,16,5);ui();drawSpells()};
 const giveBack=(b,why)=>{const s=b&&b.stl;if(!s)return;b.stl=null;s.stl=0;s.cd=why?0:Math.min(s.cd,1);b.stT=stat.t+(b.ph>2?11:14);if(why){toast('عادت تعويذتك!',1.4);sfx('reward',{v:.6});vx(b,'hurt',{v:.8});fx.push({k:'arcT',a:{x:b.x,z:b.z},b:{x:P.x,z:P.z},t:.25});burst(b.x,1.8,b.z,SPELLS[s.id].c,20,6);burst(P.x,1.4,P.z,SPELLS[s.id].c,10,4)}drawSpells()};
 /* أثر الضربة بحسب الوحش: يُستدعى من hitBeast */
-const bkTake=(m,d,front,spell)=>{const b=B;if(b.bk==='crab'){if(b.s==='flip')return m*1.6;if(!front){m*=.6;if(stat.t>(b.shT||0)){b.shT=stat.t+5;num(b.x,3.1*b.sc,b.z,'درعه صلب','w')}}}
+const bkTake=(m,d,front,spell)=>{const b=B;if(b.bk==='dragon')return dgTake(b,m,d);if(b.bk==='crab'){if(b.s==='flip')return m*1.6;if(!front){m*=.6;if(stat.t>(b.shT||0)){b.shT=stat.t+5;num(b.x,3.1*b.sc,b.z,'درعه صلب','w')}}}
  if(b.bk==='coon'&&b.stl){const tail=!front;b.sg+=d*m*(tail?2.6:1);if(tail&&!spell)burst(b.x-Math.sin(b.a)*1.6*b.sc,1.6*b.sc,b.z-Math.cos(b.a)*1.6*b.sc,[.55,.45,.52],6,3);if(b.sg>b.max*.055)giveBack(b,1)}return m};
 /* الحركة */
 const bkMove=(b,dt,d,sp,to,sc)=>{const g=(vx,vz,v,k)=>{b.mv=1;b.x+=vx*v*dt;b.z+=vz*v*dt;const o=b.walk/Math.PI|0;b.walk+=dt*k*sp;if((b.walk/Math.PI|0)!==o)sfx('pad4',{x:b.x,r:b.bk==='coon'?1.5:1.7,v:.6})};
+ if(b.bk==='dragon')return dgMove(b,dt,d,sp,to,sc);
  if(b.bk==='coon'){if(b.stl){/* يهرب بما سرقه، وذيله نحوك */
    const away=to+Math.PI,R=Math.hypot(b.x,b.z),rim=clamp((R-5.2*AZ)/(2.4*AZ),0,1),tan=Math.atan2(b.x,b.z)+(b.sd_??=Math.random()<.5?1:-1)*1.75,a=away+turn(0,tan-away,9)*rim,v=d>8.5?0:(b.slow>0?2.6:4.35)*sp;b.a=turn(b.a,v?a:to,dt*(v?5.5:4));if(v)g(Math.sin(b.a),Math.cos(b.a),v,3.4);return}
   b.a=turn(b.a,to,dt*3.4);if(d>2.5*sc&&gapTo(P,b,HR)>.2)g(Math.sin(b.a),Math.cos(b.a),(d>6?4.4:3.0)*sp,d>6?3.6:2.8);return}
  b.a=turn(b.a,to,dt*2.6);b.sw_=(b.sw_||0)-dt;if(b.sw_<=0){b.sw_=rnd(1.4,2.6);b.sd_=Math.random()<.5?1:-1}const k=d>5?.95:d>2.9*sc?1.25:1.57,a=to+k*b.sd_;if(Math.hypot(b.x+Math.sin(a),b.z+Math.cos(a))>7.6*AZ)b.sd_*=-1;g(Math.sin(a),Math.cos(a),2.75*sp,5.2)};
 const bkEnd=(b,st,tm)=>{b.s='walk';b.go=false;b.miss=0;const chain=Math.random()<(b.ph>2?.46:b.ph>1?.32:.12)+D().ch;b.t=rgChain(b,chain?.42:(1.2-st*.08)*(.5+tm*.5)*(mix('coffee','lemon')?.72:1)*[1,.88,.66][b.ph-1])};
 const bkStun=(b,t,m)=>{b.s='stun';b.go=false;b.t=t;b.rb=0;shake=.5;slam_(b.x,b.z,2.6*b.sc);toast(m||'داخ!',.9);sfx('stomp',{x:b.x});sfx('dizzy',{x:b.x,w:.15});vx(b,'hurt',{w:.1});buzz(50)};
-const bkStep=(b,dt,d,to,tm,sc,st)=>{const s=b.s,R=[.8,.03,.02],sn=Math.sin,cs=Math.cos;
+const bkStep=(b,dt,d,to,tm,sc,st)=>{if(b.bk==='dragon')return dgStep(b,dt,d,to,tm,sc,st);const s=b.s,R=[.8,.03,.02],sn=Math.sin,cs=Math.cos;
  if(s==='flip'){b.t-=0;if(b.t<=0){b.s='walk';b.t=.7;b.open=0;burst(b.x,.3,b.z,[.9,.85,.8],16,5);sfx('stomp',{x:b.x,r:1.2});if(b.ph>1)ripple(b.x,b.z,10,6)}return}
  if(!b.go){const g=1-b.t/b.tt;
   /* الاتجاه يثبت قبل الضربة بزمن الخروج */

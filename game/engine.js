@@ -238,7 +238,7 @@ const MVS=[{},{}];let MV=MVS[0];const mainV=(k,l=LITE)=>MVS[l?1:0][k]??=prog(VS,
 /* ---------- ستار الوحش ----------
    كل مؤثر يقع فوق جسم الوحش يشفّ داخله ويبقى كاملًا حوله، ويزداد شفافية كلما تكدست المؤثرات، فلا يختفي الوحش مهما اشتعلت المعركة.
    VFC مركزه على الشاشة ونصفا قطره، VFM أقل ظهور للمؤثر فوقه، VFL حمل المؤثرات فوقه في هذا الإطار */
-const VFC=[0,0,0,0],VFS={big:[2.1,2.3,2.0],coon:[1.95,2.2,1.9],crab:[2.6,1.75,1.3],mb:[1.15,1.35,1.2]};let VFM=1,VFL=0,VFO=null,VFt=0;
+const VFC=[0,0,0,0],VFS={big:[2.1,2.3,2.0],coon:[1.95,2.2,1.9],crab:[2.6,1.75,1.3],dragon:[2.35,2.2,2.0],mb:[1.15,1.35,1.2]};let VFM=1,VFL=0,VFO=null,VFt=0;
 const VFG='uniform vec4 VC;uniform float VM;float veil(){vec2 q=(gl_FragCoord.xy-VC.xy)*VC.zw;return mix(VM,1.,smoothstep(.62,1.35,dot(q,q)));}';
 const veilIn=(x,y,z)=>{const o=VFO;if(!o)return 0;const dx=x-o.x,dy=y-o.y,dz=z-o.z,a=(dx*RT[0]+dy*RT[1]+dz*RT[2])/o.rx,b=(dx*UP[0]+dy*UP[1]+dz*UP[2])/o.ry;return Math.max(0,Math.min(1,1.75-Math.hypot(a,b)))};
 const veilAdd=(x,y,z,s,w)=>{if(VFO&&w>.004){const k=veilIn(x,y,z);if(k)VFL+=k*w*Math.min(1,s*s/(VFO.rx*VFO.ry)*1.6)}};

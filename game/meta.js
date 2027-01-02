@@ -47,6 +47,6 @@ const dayDone=win=>{const t=today(),d=SAVE.day&&SAVE.day.d===t?SAVE.day:{d:t,bes
 
 /* ---------- رمز الوحش ---------- */
 const LET={chili:'C',mint:'M',nut:'N',coffee:'K',lemon:'L',raisin:'R',honey:'H'},CH='ABDEFGHJKLMNPQRSTUVWXYZ';
-/* حرف النوع قبل الرقم: W راكون، S سلطعون. الرموز القديمة بلا حرف تبقى صالحة */const BKL={coon:'W',crab:'S'};
+/* حرف النوع قبل الرقم: W راكون، S سلطعون، D تنين. الرموز القديمة بلا حرف تبقى صالحة */const BKL={coon:'W',crab:'S',dragon:'D'};
 const code=(parts,lv=2,bk)=>{const s=Object.keys(LET).filter(k=>parts.includes(k)).map(k=>LET[k]).join('')+(BKL[bk]||'')+lv;let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%CH.length;return'FT-'+s+CH[h]};
-const decode=t=>{const m=/^FT-?([CMNKLRH]*)([WS]?)([1-3])([A-Z])$/.exec(t.trim().toUpperCase().replace(/\s/g,''));if(!m)return null;const parts=[...m[1]].map(c=>Object.keys(LET).find(k=>LET[k]===c)),q={parts:[...new Set(parts)],lv:+m[3],bk:{W:'coon',S:'crab'}[m[2]]||null};return code(q.parts,q.lv,q.bk).slice(-1)===m[4]?q:null};
+const decode=t=>{const m=/^FT-?([CMNKLRH]*)([WSD]?)([1-3])([A-Z])$/.exec(t.trim().toUpperCase().replace(/\s/g,''));if(!m)return null;const parts=[...m[1]].map(c=>Object.keys(LET).find(k=>LET[k]===c)),q={parts:[...new Set(parts)],lv:+m[3],bk:{W:'coon',S:'crab',D:'dragon'}[m[2]]||null};return code(q.parts,q.lv,q.bk).slice(-1)===m[4]?q:null};
